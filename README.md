@@ -80,14 +80,6 @@ because for other builds it doesn't know the original bytes once a file is patch
 Is your file refused? Use *Copy details* or *Report on GitHub* on the page, which opens an
 issue with the file size, the Requiem version found in it and the reason.
 
-### New releases
-
-A [GitHub Action](.github/workflows/check-requiem.yml) checks the latest Requiem release every
-hour. It reads only the table of contents of the release zip and recognises known builds by
-size and CRC-32. For a new build it runs the same detection code as the page on the two files
-and opens one issue saying whether the page already handles it, with the offsets ready to add.
-Runs that found nothing are cleaned up automatically.
-
 ## What the patch changes
 
 The engine clamps `cg_fov` and `cg_fov_default` to a maximum of 90. When the game registers
