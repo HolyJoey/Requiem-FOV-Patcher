@@ -1,15 +1,16 @@
-# BO2 Switch FOV Patcher
+# Requiem FOV Patcher
 
 A small web page that unlocks a higher field of view (up to 160) in
 [BO2 Requiem NX](https://github.com/HDErick/BO2-Requiem-NX), the Nintendo Switch port of
-Black Ops II, for both **Zombies** and **Multiplayer**, and makes the FOV slider in the game's
+Black Ops II, and in [T6Requiem](https://github.com/SoldadoGhost/T6Requiem-APK) on Android
+(experimental, see [Android](#android-t6requiem-experimental)), for both **Zombies** and **Multiplayer**, and makes the FOV slider in the game's
 options menu go just as high.
 
 The page patches your own `t6zm.nro` / `t6mp.nro` (the game) and `patch_zm.ff` / `patch_mp.ff`
 (the menu) locally in your browser. Your files are never uploaded anywhere, and this repository
 does not contain or distribute any Requiem or game files.
 
-**Use it here:** https://holyjoey.github.io/BO2-switch-fov/
+**Use it here:** https://holyjoey.github.io/Requiem-FOV-Patcher/
 
 Works in any modern browser, on desktop and on phones.
 
