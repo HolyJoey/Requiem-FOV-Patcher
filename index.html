@@ -110,6 +110,10 @@ th{color:var(--muted);font-weight:600}
 .dirbox{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
 .dirbox input{width:100%;box-sizing:border-box;font:inherit;font-family:ui-monospace,monospace;font-size:.85rem;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
 .checklist{margin:8px 0 0;padding-left:20px}
+ol.steps{margin:0 0 12px;padding-left:22px}
+ol.steps>li{margin:0 0 10px}
+ol.steps>li:last-child{margin-bottom:0}
+.tabs.plat button{flex:1}
 footer{color:var(--muted);font-size:.88rem;margin-top:28px;border-top:1px solid var(--border);padding-top:16px}
 footer a,.card a:not(.btn){color:var(--accent)}
 [hidden]{display:none!important}
@@ -153,25 +157,42 @@ footer a,.card a:not(.btn){color:var(--accent)}
     <p class="lede">Higher FOV (up to 160) in BO2 Requiem NX on the Switch and T6Requiem on Android, for both Zombies and Multiplayer, and an FOV slider in the game's options menu that goes just as high. Everything happens in your own browser: your files are never uploaded.</p>
   </header>
 
+  <section class="card" id="android">
+    <h2>Which device?</h2>
+    <div class="tabs plat" role="tablist" aria-label="Platform" style="margin-bottom:0">
+      <button type="button" role="tab" data-plat="switch" aria-selected="true">Nintendo Switch (Requiem NX)</button>
+      <button type="button" role="tab" data-plat="android" aria-selected="false">Android (T6Requiem)</button>
+    </div>
+  </section>
+
   <section class="card">
     <h2><span class="step">1</span><span>Pick your FOV</span></h2>
-    <p class="muted" style="margin-top:0">The highest FOV you want to use (65 to 160). The FOV slider in the game's options will go up to this value. You can change it later: the downloads in step 2 are updated.</p>
+    <p class="muted" style="margin-top:0">The highest FOV you want (65 to 160). The FOV slider in the game will go up to this. You can change it later.</p>
     <div class="row" style="margin-bottom:0">
       <div class="fov"><label for="fovNum">FOV</label><input type="range" id="fov" min="65" max="160" step="1" value="120" aria-label="FOV slider"><input type="number" class="fov-num" id="fovNum" min="65" max="160" step="1" value="120" inputmode="numeric" aria-label="FOV value (65 to 160)"></div>
     </div>
   </section>
 
   <section class="card">
-    <h2><span class="step">2</span><span>Pick your files</span></h2>
-    <p style="margin-top:0">There are two kinds of files: the game and the menu. On the Switch both are on your SD card. On Android the game comes from the APK and the menu from your game folder.</p>
-    <ul style="margin-bottom:14px">
-      <li><b>The game</b> (needed): <code>t6zm.nro</code> (Zombies) and/or <code>t6mp.nro</code> (Multiplayer), from <code>/switch/t6game/</code> on the Switch. On Android: the same <code>T6Requiem.apk</code> you installed (see <a href="#android">Android</a>). Don't have the APK anymore? Download the same version from the <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem releases</a>, or copy the installed app with an APK extractor app. This removes the 90 limit, so the game accepts an FOV up to 160.</li>
-      <li><b>The menu</b> (recommended): <code>patch_zm.ff</code> and/or <code>patch_mp.ff</code>, from <code>/switch/t6game/zone/all/</code> on the Switch, or <code>zone/all/</code> in your game folder on Android. This makes the FOV slider in the game's options go up to the FOV from step 1. Without it the slider stops at 90, and you have to set your FOV in a config file instead (step 3).</li>
-    </ul>
+    <h2><span class="step">2</span><span>Add your files</span></h2>
+    <div class="plat-sw">
+      <p style="margin-top:0">Copy these from your SD card to your PC or phone (keep a backup), then add them below:</p>
+      <ol class="steps">
+        <li><b>The game:</b> <code>t6zm.nro</code> (Zombies) and/or <code>t6mp.nro</code> (Multiplayer) from <code>/switch/t6game/</code>.</li>
+        <li><b>The menu:</b> <code>patch_zm.ff</code> and/or <code>patch_mp.ff</code> from <code>/switch/t6game/zone/all/</code>. Without these the slider in the game stops at 90.</li>
+      </ol>
+    </div>
+    <div class="plat-an" hidden>
+      <p style="margin-top:0">Add these below:</p>
+      <ol class="steps">
+        <li><b>The game:</b> <code>T6Requiem.apk</code>, the same version you have installed. Don't have it anymore? Download it again from the <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem releases</a>, or copy the installed app with an APK extractor app. Your APK itself isn't changed.</li>
+        <li><b>The menu:</b> <code>patch_zm.ff</code> and/or <code>patch_mp.ff</code> from <code>zone/all/</code> in your game folder. Without these the slider in the game stops at 90.</li>
+      </ol>
+    </div>
     <label class="drop" id="drop">
       <input type="file" id="file" multiple>
       <strong><span class="pointer-only">Drop your files here or click to choose</span><span class="touch-only">Tap to choose your files</span></strong>
-      <small>The page recognises each file by itself. You can add up to 4 files at once (both .nro files and both .ff files, or the .apk).</small>
+      <small>Up to 4 files at once. The page recognises each file by itself.</small>
     </label>
     <div class="zipbox" id="zipBox" hidden>
       <button type="button" class="btn" id="zipBtn">Download everything as one zip</button>
@@ -179,75 +200,67 @@ footer a,.card a:not(.btn){color:var(--accent)}
       <p class="muted small">Or download the files one by one below.</p>
     </div>
     <div class="results" id="results" aria-live="polite"></div>
-    <p class="muted small touch-only" id="dlHint" hidden style="margin:10px 0 0">On a phone the file is saved to your Downloads (the Files app on iPhone). Copy it to the SD card (Switch) or your game folder (Android) from there.</p>
+    <p class="muted small touch-only" id="dlHint" hidden style="margin:10px 0 0">On a phone the downloads go to your Downloads folder (the Files app on iPhone). Move them from there in step 3.</p>
   </section>
 
   <section class="card">
-    <h2><span class="step">3</span><span id="step3Title">Put it on the SD card</span></h2>
-    <div class="tabs plat" role="tablist" aria-label="Platform">
-      <button type="button" role="tab" data-plat="switch" aria-selected="true">Switch</button>
-      <button type="button" role="tab" data-plat="android" aria-selected="false">Android</button>
-    </div>
+    <h2><span class="step">3</span><span id="step3Title">Put them on the SD card</span></h2>
     <div id="platSwitch">
-    <p style="margin-top:0"><b>Updating Requiem?</b> Copy the whole new release to the SD card first, including <code>t6game.nro</code> (the launcher). Otherwise the game says it's out of date.</p>
-    <div class="case">
-      <h3>Downloaded the zip?</h3>
-      <p>Unzip it straight onto the SD card, into the top folder (the one that has the <code>switch</code> folder in it). Choose <b>replace</b> when you're asked about existing files. Every file then lands in the right place.</p>
-    </div>
-    <div class="case">
-      <h3>Downloaded the files one by one?</h3>
-      <p>Put each file back in the folder it came from, with exactly the same name, and replace the file that's there:</p>
-      <table class="where">
-        <thead><tr><th>File</th><th>Folder on the SD card</th></tr></thead>
-        <tbody>
-          <tr><td><code>t6zm.nro</code><br><code>t6mp.nro</code></td><td><code>/switch/<wbr>t6game/</code></td></tr>
-          <tr><td><code>patch_zm.ff</code><br><code>patch_mp.ff</code></td><td><code>/switch/<wbr>t6game/<wbr>zone/<wbr>all/</code></td></tr>
-        </tbody>
-      </table>
-    </div>
+      <ol class="steps">
+        <li><b>Downloaded the zip?</b> Unzip it onto the top folder of your SD card (the one with the <code>switch</code> folder in it) and choose <b>replace</b>. Done.</li>
+        <li><b>Downloaded the files one by one?</b> Put each one back where it came from, with the same name, and replace the file that's there:
+          <table class="where">
+            <thead><tr><th>File</th><th>Folder on the SD card</th></tr></thead>
+            <tbody>
+              <tr><td><code>t6zm.nro</code><br><code>t6mp.nro</code></td><td><code>/switch/<wbr>t6game/</code></td></tr>
+              <tr><td><code>patch_zm.ff</code><br><code>patch_mp.ff</code></td><td><code>/switch/<wbr>t6game/<wbr>zone/<wbr>all/</code></td></tr>
+            </tbody>
+          </table>
+        </li>
+      </ol>
+      <p class="muted small" style="margin:10px 0 0"><b>Updating Requiem later?</b> Copy the whole new release to the SD card (including <code>t6game.nro</code>), then patch the new files here again.</p>
     </div>
     <div id="platAndroid" hidden>
-    <p style="margin-top:0"><b>Updated T6Requiem?</b> Patch the new APK again first. An old patched engine doesn't fit a newer app.</p>
-    <div class="case">
-      <h3>Your game folder</h3>
-      <p>The folder with <code>zone</code> and <code>main</code> in it, the one you picked in T6Requiem. Not sure? Open <code>t6requiem_log.txt</code> (in that folder) and look for the line <code>host: game folder path='…'</code>.</p>
-      <label class="dirbox">Full path of your game folder
-        <input type="text" id="androidDir" spellcheck="false" autocomplete="off" autocapitalize="off" value="/storage/emulated/0/Download/t6game">
-      </label>
+      <ol class="steps">
+        <li><b>Enter your game folder</b> (the folder with <code>zone</code> and <code>main</code> in it). Not sure? In <code>t6requiem_log.txt</code> look for <code>host: game folder path='…'</code>.
+          <label class="dirbox">
+            <input type="text" id="androidDir" spellcheck="false" autocomplete="off" autocapitalize="off" value="/storage/emulated/0/Download/t6game" aria-label="Full path of your game folder">
+          </label>
+        </li>
+        <li><b>Move the files</b> and replace existing ones:
+          <table class="where">
+            <thead><tr><th>File</th><th>Where</th></tr></thead>
+            <tbody>
+              <tr><td><code>t6zm_guest_fov.elf</code><br><code>t6mp_guest_fov.elf</code></td><td>your game folder</td></tr>
+              <tr><td><code>patch_zm.ff</code><br><code>patch_mp.ff</code></td><td><code>zone/<wbr>all/</code> in your game folder</td></tr>
+            </tbody>
+          </table>
+        </li>
+        <li><b>Tell T6Requiem to use the patched game.</b> Open T6Requiem's options → <b>Environment Variables</b> (<i>Variáveis de ambiente</i>). Tap <b>ADD</b>, enter the name and value below, and tap <b>SAVE</b>. Do this once per <code>.elf</code> you use.
+          <pre id="envLines"></pre>
+          <button type="button" class="btn secondary" id="copyEnv" style="margin-top:10px">Copy</button>
+        </li>
+        <li><b>Check it's saved:</b> <code>T6_GUEST_ELF_ZM</code> should now show under <b>Applied at next start</b> (<i>Variáveis aplicadas ao iniciar o jogo</i>). Then close T6Requiem completely and start it again.</li>
+      </ol>
+      <p class="muted small" style="margin:10px 0 0"><b>Updated T6Requiem later?</b> Run the new APK through this page again and replace the <code>.elf</code> files. An old one doesn't fit a newer app.</p>
     </div>
-    <div class="case">
-      <h3>Put the files in your game folder</h3>
-      <p>Replace existing files when asked:</p>
-      <table class="where">
-        <thead><tr><th>File</th><th>Folder in your game folder</th></tr></thead>
-        <tbody>
-          <tr><td><code>t6zm_guest_fov.elf</code><br><code>t6mp_guest_fov.elf</code></td><td>the game folder itself</td></tr>
-          <tr><td><code>patch_zm.ff</code><br><code>patch_mp.ff</code></td><td><code>zone/<wbr>all/</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="case">
-      <h3>Tell T6Requiem to use the patched engine</h3>
-      <p>In T6Requiem, open the options and go to <b>Environment Variables</b> (<i>Variáveis de ambiente</i>). For each engine you patched, tap <b>ADD</b>, fill in the name and the value from below, then tap <b>SAVE</b>. These use your game folder from above:</p>
-      <pre id="envLines"></pre>
-      <button type="button" class="btn secondary" id="copyEnv" style="margin-top:10px">Copy</button>
-      <ul class="checklist">
-        <li>Tap <b>SAVE</b>. Afterwards the card <b>Applied at next start</b> (<i>Variáveis aplicadas ao iniciar o jogo</i>) should list <code>T6_GUEST_ELF_ZM</code>. If the screen says there are unsaved changes, it isn't saved yet. The variable also has to be switched on (in the app's text format: a line starting with <code>+</code> is on, <code>-</code> is off).</li>
-        <li>Close T6Requiem completely and start the game again: the variables are applied at the next start.</li>
-        <li>Check it worked: near the top of <code>t6requiem_log.txt</code> you should see <code>env: T6_GUEST_ELF_ZM=… applied for this start</code>. If it says <code>Environment variables is empty</code>, the variable wasn't saved or is switched off.</li>
-        <li>The slider in the game snaps back to 90 or below? Then the patched engine isn't loaded (see the check above).</li>
-      </ul>
-      <p class="muted small" style="margin:8px 0 0">To undo, switch the variables off: the app then uses its own engine again.</p>
-    </div>
-    </div>
-    <h3 class="sub">Then set your FOV</h3>
-    <div class="case">
-      <h3>Patched the menu files (<code>.ff</code>) too? Nothing else to do.</h3>
-      <p>Start the game and set your FOV under Options. The slider goes up to <b id="caseMax">120</b>. The game saves your choice in its config by itself, so you don't need to edit any file.</p>
-    </div>
-    <div class="case">
-      <h3>Only patched the <span id="engineName"><code>.nro</code></span>? Edit the config.</h3>
-      <p>The slider in the game still stops at 90, so set your FOV with these lines instead. Replace any existing <code>cg_fov</code> lines, or add them. Don't touch the FOV slider in the game afterwards: that sets it back to 90 or lower.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">4</span><span>Set your FOV in the game</span></h2>
+    <p style="margin-top:0">Go to <b>Options → Graphics → Field of View</b> and slide it up. It goes up to <b id="caseMax">120</b>, and the game remembers it.</p>
+    <details class="tech">
+      <summary>Slider snaps back to 90 or lower?</summary>
+      <div class="plat-sw">
+        <p>The patched <code>.nro</code> isn't on the SD card, or Requiem was updated afterwards. Check step 3, or patch the new files again.</p>
+      </div>
+      <div class="plat-an" hidden>
+        <p>T6Requiem isn't using the patched game yet. Open <code>t6requiem_log.txt</code>: near the top it should say <code>env: T6_GUEST_ELF_ZM=… applied for this start</code>. If it says <code>Environment variables is empty</code>, the variable wasn't saved (tap <b>SAVE</b>). If it's there but the slider still snaps back, check that the <code>.elf</code> is really at that path.</p>
+      </div>
+    </details>
+    <details class="tech">
+      <summary>Didn't patch the menu (<code>.ff</code>) files? Set it in the config instead</summary>
+      <p>Without the patched menu, the slider stops at 90. Put these lines in the config file (replace any <code>cg_fov</code> lines that are there), and don't touch the FOV slider afterwards, or it goes back to 90. Only works with the patched <span id="engineName"><code>.nro</code></span>.</p>
       <div class="tabs mode" role="tablist">
         <button type="button" role="tab" data-mode="zm" aria-selected="true">Zombies</button>
         <button type="button" role="tab" data-mode="mp" aria-selected="false">Multiplayer</button>
@@ -255,21 +268,12 @@ footer a,.card a:not(.btn){color:var(--accent)}
       <p class="muted" style="margin:0 0 8px">File: <code id="cfgPath">/switch/t6game/players/config_zm.cfg</code></p>
       <pre id="cfg"></pre>
       <button type="button" class="btn secondary" id="copy" style="margin-top:10px">Copy</button>
-    </div>
-    <p class="muted" style="margin:14px 0 0">Want to undo it? Put your original files back. Lost them? Drop the patched file in here: for a <code>.nro</code> (Switch) you get the original back, for a <code>.ff</code> a copy with the normal slider (up to 90).</p>
-  </section>
-
-  <section class="card" id="android">
-    <h2>Android (T6Requiem)</h2>
-    <p style="margin-top:0">On Android, <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem</a> runs the same game engine as the Switch, packed inside the app. Your APK is <b>not</b> changed: the page takes the engine out of it, patches that copy, and T6Requiem's own <i>Environment variables</i> setting tells the app to load it.</p>
-    <ol style="margin:0 0 10px;padding-left:20px">
-      <li>Drop <code>T6Requiem.apk</code> in step 2 (the same APK you installed). You get <code>t6zm_guest_fov.elf</code> (Zombies) and <code>t6mp_guest_fov.elf</code> (Multiplayer). Don't have the APK anymore? Download the same version from the <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem releases</a>, or copy the installed app with an APK extractor app.</li>
-      <li>Put them in your game folder on the phone (the folder with <code>zone</code> and <code>main</code> in it).</li>
-      <li>In T6Requiem, open <b>Environment Variables</b> in the options, tap <b>ADD</b>, enter the name and value the page shows, and tap <b>SAVE</b>, with the path to your game folder.</li>
-      <li>For the menu slider, patch <code>patch_zm.ff</code> / <code>patch_mp.ff</code> from <code>zone/all/</code> in your game folder, the same as on the Switch.</li>
-    </ol>
-    <p class="muted" style="margin:0 0 8px"><b>After every T6Requiem update, patch the new APK again.</b> The page finds the right bytes by itself, but the old patched engine doesn't fit a newer app and can crash it. To undo, remove the environment variables (or switch them off).</p>
-    <p class="muted" style="margin:0">Something wrong? Switch the variables off and the app uses its own engine again.</p>
+    </details>
+    <details class="tech">
+      <summary>Undo it</summary>
+      <div class="plat-sw"><p>Put your original files back. Lost them? Drop the patched file in step 2: for a <code>.nro</code> you get the original back, for a <code>.ff</code> a copy with the normal slider (up to 90).</p></div>
+      <div class="plat-an" hidden><p>In T6Requiem's <b>Environment Variables</b>, switch off or delete <code>T6_GUEST_ELF_ZM</code> / <code>T6_GUEST_ELF_MP</code> and tap <b>SAVE</b>. The app then uses its own game again. For the menu, drop the patched <code>.ff</code> in step 2 to get a copy with the normal slider.</p></div>
+    </details>
   </section>
 
   <section class="card">
@@ -321,7 +325,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
   function setZipItem(file, blob) {
     if (blob) zipItems.set(sdPath(file), blob); else zipItems.delete(sdPath(file));
     const paths = [...zipItems.keys()].sort();
-    zipBox.hidden = paths.length === 0;
+    zipBox.hidden = paths.length === 0 || plat === 'android';
     $('zipList').innerHTML = 'Contains ' + paths.map(x => `<code>${esc(x)}</code>`).join(', ') +
       '. Unzip it onto your SD card (step 3) and every file lands in the right folder.';
   }
@@ -368,7 +372,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
     const back = r.canRestore
       ? ' Need the original back? Download it below.'
       : ' Want the original back? Use your backup or download Requiem again. The page can\'t restore this build by itself.';
-    return `This file is already patched. Nothing to do, just set your FOV (step 3).${back}`;
+    return `This file is already patched. Nothing to do, just set your FOV (step 4).${back}`;
   }
 
   const androidTitle = r => `<b>${r.kind.name} engine (${r.kind.android.file})</b> ${expBadge}<br>`;
@@ -377,7 +381,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
     const a = r.kind.android, path = ANDROID_DIR + '/' + a.out;
     const how = `Put <code>${a.out}</code> in your game folder on the phone. Then in T6Requiem open <b>Environment Variables</b> in the options, tap <b>ADD</b> and enter:` +
       `<span class="kvline"><b>Name</b><code>${a.env}</code><b>Value</b><code>${esc(path)}</code></span>` +
-      `<span class="muted">Not your game folder? Enter yours in step 3 (Android) and the value updates. Tap <b>SAVE</b> (it should then show under <b>Applied at next start</b>) and restart the game. Patch the APK again after every T6Requiem update.</span>`;
+      `<span class="muted">Not your game folder? Enter yours in step 3 and the value updates. Tap <b>SAVE</b> (it should then show under <b>Applied at next start</b>) and restart the game. Patch the APK again after every T6Requiem update.</span>`;
     if (r.patched === 0) return `Patch applied at ${r.sites.length} spots. Download the patched engine below. ` + how;
     if (r.patched < r.sites.length) return 'This engine was only half patched. The missing spot has now been patched too. ' + how;
     return 'This engine is already patched. Nothing to do. ' + how;
@@ -699,7 +703,12 @@ footer a,.card a:not(.btn){color:var(--accent)}
     document.querySelectorAll('.tabs.plat button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.plat === p)));
     $('platSwitch').hidden = p !== 'switch';
     $('platAndroid').hidden = p !== 'android';
-    $('step3Title').textContent = p === 'android' ? 'Put it on your phone' : 'Put it on the SD card';
+    $('step3Title').textContent = p === 'android' ? 'Put them on your phone' : 'Put them on the SD card';
+    document.querySelectorAll('.plat-sw').forEach(e => { e.hidden = p !== 'switch'; });
+    document.querySelectorAll('.plat-an').forEach(e => { e.hidden = p !== 'android'; });
+    try { localStorage.setItem('fovPlat', p); } catch {}
+    if (ffEntries.length) refreshFastfiles();
+    zipBox.hidden = zipItems.size === 0 || p === 'android';
     $('engineName').innerHTML = p === 'android' ? 'engine (<code>.elf</code>)' : '<code>.nro</code>';
     renderAndroid();
   }
@@ -746,7 +755,9 @@ footer a,.card a:not(.btn){color:var(--accent)}
     setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
   });
 
-  setPlat('switch');
+  let startPlat = 'switch';
+  try { if (localStorage.getItem('fovPlat') === 'android') startPlat = 'android'; } catch {}
+  setPlat(startPlat);
 })();
 </script>
 </body>
