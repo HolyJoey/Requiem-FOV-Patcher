@@ -242,7 +242,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
           </table>
         </li>
         <li><b>Tell T6Requiem to use the patched game.</b> In the T6Requiem launcher (before you start a mode), tap <b>MENU</b> → <b>Graphics</b>, scroll down to <b>Environment Variables</b> (<i>Variáveis de ambiente</i>) and tap <b>OPEN</b>. Tap <b>ADD</b> and fill in the two fields, <b>Name</b> and <b>Value</b>, as below: one row for Zombies and one for Multiplayer. You don't add the file itself, only where it is (the Value). Then tap <b>SAVE</b>.
-          <br><b>Use the Copy buttons.</b> The Value is the full path to the <code>.elf</code> file: it starts with <code>/storage/</code> and ends with the file name. Only the folder, or a path without the <code>/</code> at the start, won't work.
+          <br>The Value is the full path to the <code>.elf</code> file: <b>your game folder</b> + <code>/</code> + <b>the file name</b>. The folder part below is only an example: it comes from step 1, so fill in your own folder there first. The file names (<code>t6zm_guest_fov.elf</code>, <code>t6mp_guest_fov.elf</code>) always stay the same. The Value starts with <code>/storage/</code>. Only the folder, or a path without the <code>/</code> at the start, won't work. <b>Use the Copy buttons.</b>
           <div id="envLines"></div>
         </li>
         <li><b>Check it's saved:</b> <code>T6_GUEST_ELF_ZM</code> and <code>T6_GUEST_ELF_MP</code> should now show under <b>Applied at next start</b> (<i>Variáveis aplicadas ao iniciar o jogo</i>). Then close T6Requiem completely (swipe it away from your recent apps) and start it again.

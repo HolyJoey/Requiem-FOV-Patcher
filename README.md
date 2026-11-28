@@ -78,9 +78,11 @@ changed (it stays signed, and auto-updates keep working):
    | `T6_GUEST_ELF_ZM` | `/storage/emulated/0/<your game folder>/t6zm_guest_fov.elf` |
    | `T6_GUEST_ELF_MP` | `/storage/emulated/0/<your game folder>/t6mp_guest_fov.elf` |
 
-   The Value is the full path to the file: it starts with `/storage/` and ends with the `.elf`
-   name. Only the folder, or a path without the `/` at the start, won't work. If the game won't
-   start, `cannot read guest image` in `t6requiem_log.txt` means the path is wrong.
+   The Value is the full path to the file: your game folder + `/` + the file name. Replace
+   `<your game folder>` with where your game is (for example `Download/t6game`, but yours can be
+   different). The file names always stay the same. The Value starts with `/storage/`. Only the
+   folder, or a path without the `/` at the start, won't work. If the game won't start,
+   `cannot read guest image` in `t6requiem_log.txt` means the path is wrong.
 
    Tap **SAVE**, then close T6Requiem completely (swipe it away from your recent apps) and start it
    again. The app then loads the patched engine instead of its own.
