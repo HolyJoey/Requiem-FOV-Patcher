@@ -106,6 +106,7 @@ th{color:var(--muted);font-weight:600}
 .badge.warn{color:var(--warn);border-color:currentColor;background:transparent}
 .kvline{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0}
 .kvline code{word-break:break-all}
+#envLines{white-space:pre-wrap;word-break:break-all}
 footer{color:var(--muted);font-size:.88rem;margin-top:28px;border-top:1px solid var(--border);padding-top:16px}
 footer a,.card a:not(.btn){color:var(--accent)}
 [hidden]{display:none!important}
@@ -159,11 +160,10 @@ footer a,.card a:not(.btn){color:var(--accent)}
 
   <section class="card">
     <h2><span class="step">2</span><span>Pick your files</span></h2>
-    <p style="margin-top:0">There are two kinds of files, both on your SD card.</p>
+    <p style="margin-top:0">There are two kinds of files: the game and the menu. On the Switch both are on your SD card. On Android the game comes from the APK and the menu from your game folder.</p>
     <ul style="margin-bottom:14px">
-      <li><b>The game</b> (needed): <code>t6zm.nro</code> (Zombies) and/or <code>t6mp.nro</code> (Multiplayer), from <code>/switch/t6game/</code>. This removes the 90 limit, so the game accepts an FOV up to 160.</li>
-      <li><b>The menu</b> (recommended): <code>patch_zm.ff</code> and/or <code>patch_mp.ff</code>, from <code>/switch/t6game/zone/all/</code>. This makes the FOV slider in the game's options go up to the FOV from step 1. Without it the slider stops at 90, and you have to set your FOV in a config file instead (step 3).</li>
-      <li><b>Android</b> <span class="badge warn">Experimental</span>: <code>T6Requiem.apk</code> instead of the <code>.nro</code> files. See <a href="#android">Android</a> below.</li>
+      <li><b>The game</b> (needed): <code>t6zm.nro</code> (Zombies) and/or <code>t6mp.nro</code> (Multiplayer), from <code>/switch/t6game/</code> on the Switch. On Android: <code>T6Requiem.apk</code> (see <a href="#android">Android</a>). This removes the 90 limit, so the game accepts an FOV up to 160.</li>
+      <li><b>The menu</b> (recommended): <code>patch_zm.ff</code> and/or <code>patch_mp.ff</code>, from <code>/switch/t6game/zone/all/</code> on the Switch, or <code>zone/all/</code> in your game folder on Android. This makes the FOV slider in the game's options go up to the FOV from step 1. Without it the slider stops at 90, and you have to set your FOV in a config file instead (step 3).</li>
     </ul>
     <label class="drop" id="drop">
       <input type="file" id="file" multiple>
@@ -176,11 +176,16 @@ footer a,.card a:not(.btn){color:var(--accent)}
       <p class="muted small">Or download the files one by one below.</p>
     </div>
     <div class="results" id="results" aria-live="polite"></div>
-    <p class="muted small touch-only" id="dlHint" hidden style="margin:10px 0 0">On a phone the file is saved to your Downloads (the Files app on iPhone). Copy it to the SD card from there.</p>
+    <p class="muted small touch-only" id="dlHint" hidden style="margin:10px 0 0">On a phone the file is saved to your Downloads (the Files app on iPhone). Copy it to the SD card (Switch) or your game folder (Android) from there.</p>
   </section>
 
   <section class="card">
-    <h2><span class="step">3</span><span>Put it on the SD card</span></h2>
+    <h2><span class="step">3</span><span id="step3Title">Put it on the SD card</span></h2>
+    <div class="tabs plat" role="tablist" aria-label="Platform">
+      <button type="button" role="tab" data-plat="switch" aria-selected="true">Switch</button>
+      <button type="button" role="tab" data-plat="android" aria-selected="false">Android (experimental)</button>
+    </div>
+    <div id="platSwitch">
     <p style="margin-top:0"><b>Updating Requiem?</b> Copy the whole new release to the SD card first, including <code>t6game.nro</code> (the launcher). Otherwise the game says it's out of date.</p>
     <div class="case">
       <h3>Downloaded the zip?</h3>
@@ -197,15 +202,36 @@ footer a,.card a:not(.btn){color:var(--accent)}
         </tbody>
       </table>
     </div>
+    </div>
+    <div id="platAndroid" hidden>
+    <p style="margin-top:0"><b>Updated T6Requiem?</b> Patch the new APK again first. An old patched engine doesn't fit a newer app.</p>
+    <div class="case">
+      <h3>Put the files in your game folder</h3>
+      <p>Your game folder is the one with <code>zone</code> and <code>main</code> in it (for example <code>/storage/emulated/0/Download/t6game</code>). Replace existing files when asked:</p>
+      <table class="where">
+        <thead><tr><th>File</th><th>Folder in your game folder</th></tr></thead>
+        <tbody>
+          <tr><td><code>t6zm_guest_fov.elf</code><br><code>t6mp_guest_fov.elf</code></td><td>the game folder itself</td></tr>
+          <tr><td><code>patch_zm.ff</code><br><code>patch_mp.ff</code></td><td><code>zone/<wbr>all/</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="case">
+      <h3>Tell T6Requiem to use the patched engine</h3>
+      <p>Open <i>Settings → Environment variables</i> and add these (change the folder if yours is somewhere else):</p>
+      <pre id="envLines"></pre>
+      <p class="muted small" style="margin:8px 0 0">Only add the line for the engine you patched. To undo, switch the variables off: the app then uses its own engine again.</p>
+    </div>
+    </div>
     <h3 class="sub">Then set your FOV</h3>
     <div class="case">
       <h3>Patched the menu files (<code>.ff</code>) too? Nothing else to do.</h3>
       <p>Start the game and set your FOV under Options. The slider goes up to <b id="caseMax">120</b>. The game saves your choice in its config by itself, so you don't need to edit any file.</p>
     </div>
     <div class="case">
-      <h3>Only patched the <code>.nro</code>? Edit the config.</h3>
+      <h3>Only patched the <span id="engineName"><code>.nro</code></span>? Edit the config.</h3>
       <p>The slider in the game still stops at 90, so set your FOV with these lines instead. Replace any existing <code>cg_fov</code> lines, or add them. Don't touch the FOV slider in the game afterwards: that sets it back to 90 or lower.</p>
-      <div class="tabs" role="tablist">
+      <div class="tabs mode" role="tablist">
         <button type="button" role="tab" data-mode="zm" aria-selected="true">Zombies</button>
         <button type="button" role="tab" data-mode="mp" aria-selected="false">Multiplayer</button>
       </div>
@@ -213,7 +239,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
       <pre id="cfg"></pre>
       <button type="button" class="btn secondary" id="copy" style="margin-top:10px">Copy</button>
     </div>
-    <p class="muted" style="margin:14px 0 0">Want to undo it? Put your original files back. Lost them? Drop the patched file in here: for a <code>.nro</code> you get the original back, for a <code>.ff</code> a copy with the normal slider (up to 90).</p>
+    <p class="muted" style="margin:14px 0 0">Want to undo it? Put your original files back. Lost them? Drop the patched file in here: for a <code>.nro</code> (Switch) you get the original back, for a <code>.ff</code> a copy with the normal slider (up to 90).</p>
   </section>
 
   <section class="card" id="android">
@@ -236,14 +262,14 @@ footer a,.card a:not(.btn){color:var(--accent)}
 
   <section class="card">
     <h2>What gets changed?</h2>
-    <p style="margin:0 0 10px"><b>The game (.nro):</b> the engine won't accept a value above 90 for <code>cg_fov</code> and <code>cg_fov_default</code>. At two spots one 4-byte instruction is replaced so the limit becomes 160. Nothing else changes, and the file stays the same size.</p>
+    <p style="margin:0 0 10px"><b>The game (<code>.nro</code> on the Switch, the engine from the APK on Android):</b> the engine won't accept a value above 90 for <code>cg_fov</code> and <code>cg_fov_default</code>. At two spots one 4-byte instruction is replaced so the limit becomes 160. Nothing else changes, and the file stays the same size.</p>
     <p style="margin:0 0 10px"><b>The menu (.ff):</b> the options menu creates the FOV slider with a range of 65 to 90. The patch changes that 90 into the FOV you pick in step 1 (at most 160, the engine limit). These files are packed and encrypted, so the page unpacks the file, changes that one number and packs it again. The original files are signed by Treyarch, and a changed file can't keep that signature, so it's saved as an unsigned file, the same kind mods use. The game loads it the same way. The file gets a little smaller, because it's packed again.</p>
     <p style="margin:0">Both patches only affect your own view.</p>
   </section>
 
   <footer>
-    <p style="margin-top:0">The game runs on <a href="https://github.com/HDErick/BO2-Requiem-NX" rel="noopener">BO2 Requiem NX</a> by <b>HDErick</b>. All credit for the port goes to them. This patcher is a separate, unofficial tool and isn't part of that project.</p>
-    <p style="margin-bottom:0">This page doesn't contain or distribute any Requiem files. Download Requiem yourself from the <a href="https://github.com/HDErick/BO2-Requiem-NX/releases" rel="noopener">official releases</a>, then patch your own copy here. You add your own BO2 game data as usual.</p>
+    <p style="margin-top:0">The game runs on <a href="https://github.com/HDErick/BO2-Requiem-NX" rel="noopener">BO2 Requiem NX</a> by <b>HDErick</b> on the Switch, and on <a href="https://github.com/SoldadoGhost/T6Requiem-APK" rel="noopener">T6Requiem</a> by <b>SoldadoGhost</b> on Android. All credit for the ports goes to them. This patcher is a separate, unofficial tool and isn't part of either project.</p>
+    <p style="margin-bottom:0">This page doesn't contain or distribute any Requiem or T6Requiem files. Download them yourself from the official releases (<a href="https://github.com/HDErick/BO2-Requiem-NX/releases" rel="noopener">Switch</a>, <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">Android</a>), then patch your own copy here. You add your own BO2 game data as usual.</p>
   </footer>
 </div>
 
@@ -266,7 +292,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
 
   const $ = id => document.getElementById(id);
   const resultsEl = $('results'), dlHint = $('dlHint');
-  let mode = 'zm', urls = [];
+  let mode = 'zm', plat = 'switch', urls = [];
 
   // ---- one zip with every patched file, in the folder layout of the SD card ----
   const zipItems = new Map(); // path in the zip -> Blob
@@ -302,12 +328,12 @@ footer a,.card a:not(.btn){color:var(--accent)}
 
   const MSG = {
     reading: (name, pct) => `Reading <b>${esc(name)}</b>…` + (pct ? ' ' + pct + '%' : ''),
-    notnro: name => `<b>${esc(name)} isn't a file this page can patch.</b> Pick <code>t6zm.nro</code> / <code>t6mp.nro</code> (from <code>/switch/t6game/</code>) or <code>patch_zm.ff</code> / <code>patch_mp.ff</code> (from <code>/switch/t6game/zone/all/</code>).`,
-    refused: (name, size) => `<b>${esc(name)}: FOV code not found.</b> This file (${bytes(size)} bytes) isn't a Requiem <code>t6zm.nro</code> or <code>t6mp.nro</code>, or this Requiem version changed the code too much. Nothing was changed. (<code>t6game.nro</code> is the launcher and doesn't need patching.) If it is a Requiem file, please report it so the page can be updated.`,
+    notnro: name => `<b>${esc(name)} isn't a file this page can patch.</b> Pick <code>t6zm.nro</code> / <code>t6mp.nro</code> (from <code>/switch/t6game/</code>), <code>T6Requiem.apk</code> (Android) or <code>patch_zm.ff</code> / <code>patch_mp.ff</code> (from <code>/switch/t6game/zone/all/</code>).`,
+    refused: (name, size) => `<b>${esc(name)}: FOV code not found.</b> This file (${bytes(size)} bytes) isn't a Requiem <code>t6zm.nro</code> / <code>t6mp.nro</code> or a T6Requiem engine, or this version changed the code too much. Nothing was changed. (<code>t6game.nro</code> is the launcher and doesn't need patching.) If it is a Requiem file, please report it so the page can be updated.`,
     readerr: name => `<b>${esc(name)} could not be read.</b> Please try again.`,
     apkrefused: (name, why) => `<b>${esc(name)}: no game engine found.</b> This doesn't look like a T6Requiem APK (${esc(why)}). Nothing was changed.`,
     toomany: n => `You added ${n} files. Only the first ${MAX_FILES} are handled.`,
-    ffzone: name => `<b>${esc(name)} isn't one of the menu files.</b> Only <code>patch_zm.ff</code> and <code>patch_mp.ff</code> from <code>/switch/t6game/zone/all/</code> need patching. Nothing was changed.`,
+    ffzone: name => `<b>${esc(name)} isn't one of the menu files.</b> Only <code>patch_zm.ff</code> and <code>patch_mp.ff</code> from <code>zone/all/</code> need patching. Nothing was changed.`,
     ffrefused: (name, size) => `<b>${esc(name)}: FOV slider not found.</b> This file (${bytes(size)} bytes) looks like a menu file, but the slider isn't where the page expects it. Nothing was changed. Please report it so the page can be updated.`,
   };
 
@@ -451,7 +477,9 @@ footer a,.card a:not(.btn){color:var(--accent)}
   const fl = v => { const b = new Uint8Array(4); new DataView(b.buffer).setFloat32(0, v, true); return `<code>${bytesHex([...b])}</code> <span class="muted">(${v})</span>`; };
 
   function ffBody(r, max) {
-    const where = ` Put it in <code>/switch/t6game/zone/all/</code> on your SD card, with the name <code>${r.kind.file}</code>, and replace the file that's there.`;
+    const where = plat === 'android'
+      ? ` Put it in <code>zone/all/</code> in your game folder on the phone, with the name <code>${r.kind.file}</code>, and replace the file that's there.`
+      : ` Put it in <code>/switch/t6game/zone/all/</code> on your SD card, with the name <code>${r.kind.file}</code>, and replace the file that's there.`;
     const follows = ` <span class="muted">The slider max is the FOV from step 1: change it there and this file is updated.</span>`;
     const back = ` Want the normal slider back? Use your backup, or download a copy with the slider up to ${F.OLD_MAX} below.`;
     if (r.max === F.OLD_MAX) {
@@ -610,6 +638,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
     for (const f of files.slice(0, MAX_FILES)) {
       const r = await handleOne(f);
       if (r) setMode(r.kind.id);
+      if (r && r.platform) setPlat(r.platform);
     }
     dlHint.hidden = urls.length === 0;
   }
@@ -631,15 +660,28 @@ footer a,.card a:not(.btn){color:var(--accent)}
   function renderCfg() {
     const v = fov.value;
     $('cfg').textContent = `seta cg_fov "${v}"\nseta cg_fov_default "${v}"` + (mode === 'zm' ? `\nseta cg_fovScale "1"` : '');
-    $('cfgPath').textContent = '/switch/t6game/players/' + P.KINDS[mode].cfg;
+    $('cfgPath').textContent = (plat === 'android' ? ANDROID_DIR : '/switch/t6game') + '/players/' + P.KINDS[mode].cfg;
     $('caseMax').textContent = String(Math.max(F.OLD_MAX, Number(v)));
   }
   function setMode(m) {
     mode = m;
-    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+    document.querySelectorAll('.tabs.mode button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
     renderCfg();
   }
-  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  document.querySelectorAll('.tabs.mode button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  // Step 3 for the Switch or for Android (picked automatically when an APK or engine is dropped).
+  function setPlat(p) {
+    plat = p;
+    document.querySelectorAll('.tabs.plat button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.plat === p)));
+    $('platSwitch').hidden = p !== 'switch';
+    $('platAndroid').hidden = p !== 'android';
+    $('step3Title').textContent = p === 'android' ? 'Put it on your phone' : 'Put it on the SD card';
+    $('engineName').innerHTML = p === 'android' ? 'engine (<code>.elf</code>)' : '<code>.nro</code>';
+    $('envLines').textContent = Object.values(P.KINDS).map(k => k.android.env + '=' + ANDROID_DIR + '/' + k.android.out).join('\n');
+    renderCfg();
+  }
+  document.querySelectorAll('.tabs.plat button').forEach(b => b.addEventListener('click', () => setPlat(b.dataset.plat)));
   fov.addEventListener('input', () => { fovNum.value = fov.value; renderCfg(); refreshFastfiles(); });
   // Typing: follow along as soon as the value is a valid FOV, without fighting half-typed numbers.
   fovNum.addEventListener('input', () => {
@@ -661,7 +703,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
     setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
   });
 
-  renderCfg();
+  setPlat('switch');
 })();
 </script>
 </body>

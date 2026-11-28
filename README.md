@@ -6,15 +6,18 @@ Black Ops II, and in [T6Requiem](https://github.com/SoldadoGhost/T6Requiem-APK) 
 (experimental, see [Android](#android-t6requiem-experimental)), for both **Zombies** and **Multiplayer**, and makes the FOV slider in the game's
 options menu go just as high.
 
-The page patches your own `t6zm.nro` / `t6mp.nro` (the game) and `patch_zm.ff` / `patch_mp.ff`
-(the menu) locally in your browser. Your files are never uploaded anywhere, and this repository
-does not contain or distribute any Requiem or game files.
+The page patches your own game files (`t6zm.nro` / `t6mp.nro` on the Switch, the engine inside
+`T6Requiem.apk` on Android) and menu files (`patch_zm.ff` / `patch_mp.ff`) locally in your
+browser. Your files are never uploaded anywhere, and this repository does not contain or
+distribute any Requiem, T6Requiem or game files.
 
 **Use it here:** https://holyjoey.github.io/Requiem-FOV-Patcher/
 
 Works in any modern browser, on desktop and on phones.
 
-## How to use
+## How to use (Switch)
+
+On Android? See [Android](#android-t6requiem-experimental) below.
 
 1. Download Requiem from the [official releases](https://github.com/HDErick/BO2-Requiem-NX/releases)
    and set it up as usual. **Updating?** Copy the whole new release to the SD card first,
@@ -120,7 +123,7 @@ The stock files are signed by Treyarch (`TAff0100`). A changed file can't keep t
 so it's written as an unsigned zone (`TAffu100`), the format mod fastfiles use, which the game
 loads without a signature check.
 
-The detection and patching code is in [`patcher.js`](patcher.js) (the `.nro`) and
+The detection and patching code is in [`patcher.js`](patcher.js) (the `.nro` and the Android engine) and
 [`fastfile.js`](fastfile.js) (the menu), reading the APK in [`apk.js`](apk.js), the zip download in
 [`zip.js`](zip.js), and the page is
 [`index.html`](index.html).
@@ -128,11 +131,13 @@ The detection and patching code is in [`patcher.js`](patcher.js) (the `.nro`) an
 ## Credits
 
 - **[HDErick](https://github.com/HDErick)** for [BO2 Requiem NX](https://github.com/HDErick/BO2-Requiem-NX),
-  the Switch port this patch is for. All credit for the port goes to them and to the people
-  credited in their project.
-- This patcher is a separate, unofficial tool and is not part of the Requiem project.
+  the Switch port.
+- **[SoldadoGhost](https://github.com/SoldadoGhost)** for [T6Requiem](https://github.com/SoldadoGhost/T6Requiem-APK),
+  the Android port.
+- All credit for the ports goes to them and to the people credited in their projects. This
+  patcher is a separate, unofficial tool and is not part of either project.
 
 ## License
 
 The code in this repository (the patcher page) is released under the [MIT License](LICENSE).
-That license covers only this repository, not Requiem, Black Ops II or any game files.
+That license covers only this repository, not Requiem, T6Requiem, Black Ops II or any game files.
