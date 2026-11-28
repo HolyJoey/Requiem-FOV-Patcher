@@ -4,7 +4,9 @@ A small web page that unlocks a higher field of view (up to 160) in
 [BO2 Requiem NX](https://github.com/HDErick/BO2-Requiem-NX), the Nintendo Switch port of
 Black Ops II, and in [T6Requiem](https://github.com/SoldadoGhost/T6Requiem-APK) on Android
 (see [Android](#android-t6requiem)), for both **Zombies** and **Multiplayer**, and makes the FOV slider in the game's
-options menu go just as high.
+options menu go just as high. It also adds **SIGHT ZOOM** and **SCOPE ZOOM** to the game's
+GRAPHICS settings, so the zoom when you aim down sights can scale with your FOV
+(see [Aim zoom](#aim-zoom-sight-zoom--scope-zoom)).
 
 The page patches your own game files (`t6zm.nro` / `t6mp.nro` on the Switch, the engine inside
 `T6Requiem.apk` on Android) and menu files (`patch_zm.ff` / `patch_mp.ff`) locally in your
@@ -20,8 +22,7 @@ Works in any modern browser, on desktop and on phones.
 On Android? See [Android](#android-t6requiem) below.
 
 1. Download Requiem from the [official releases](https://github.com/HDErick/BO2-Requiem-NX/releases)
-   and set it up as usual. **Updating?** Copy the whole new release to the SD card first,
-   including `t6game.nro` (the launcher), otherwise the game says it's out of date.
+   and set it up as usual. **Updating?** See [After a Requiem update](#after-a-requiem-update).
 2. Copy these files from your SD card to your PC or phone. Keep a backup of the originals.
    - `t6zm.nro` (Zombies) and/or `t6mp.nro` (Multiplayer) from `/switch/t6game/` (needed).
    - `patch_zm.ff` and/or `patch_mp.ff` from `/switch/t6game/zone/all/` (recommended: without
@@ -42,8 +43,9 @@ On Android? See [Android](#android-t6requiem) below.
    | `patch_zm.ff`, `patch_mp.ff` | `/switch/t6game/zone/all/` |
 
 6. Set your FOV:
-   - **Patched the menu files too?** Nothing else to do. Set your FOV in the game under Options;
-     the game saves it in its config by itself.
+   - **Patched the menu files too?** Nothing else to do. Set your FOV in the game under
+     *Settings → GRAPHICS → FIELD OF VIEW*; the game saves it in its config by itself. Right under
+     it are **SIGHT ZOOM** and **SCOPE ZOOM** (see [Aim zoom](#aim-zoom-sight-zoom--scope-zoom)).
    - **Only patched the `.nro`?** The slider in the game still stops at 90, so copy the config
      lines from the page into `/switch/t6game/players/config_zm.cfg` or `config_mp.cfg`, and
      don't touch the slider in the game afterwards. For 120 the lines look like this:
@@ -67,19 +69,39 @@ changed (it stays signed, and auto-updates keep working):
    finds the FOV code the same way as in a Switch `.nro` and patches it. You get
    `t6zm_guest_fov.elf` and `t6mp_guest_fov.elf`.
 2. Put them in your game folder on the phone (the folder with `zone` and `main` in it).
-3. In T6Requiem, open *Settings → Environment variables* and add
-   `T6_GUEST_ELF_ZM` = `/storage/emulated/0/<your game folder>/t6zm_guest_fov.elf`
-   (and `T6_GUEST_ELF_MP` for Multiplayer). The app then loads that engine instead of its own.
+3. In the T6Requiem launcher, tap **MENU** → **Graphics**, scroll down to **Environment variables**
+   and tap **OPEN**. Tap **ADD** and fill in **Name** and **Value** (you enter where the file is,
+   not the file itself), once for each mode:
+
+   | Name | Value |
+   |---|---|
+   | `T6_GUEST_ELF_ZM` | `/storage/emulated/0/<your game folder>/t6zm_guest_fov.elf` |
+   | `T6_GUEST_ELF_MP` | `/storage/emulated/0/<your game folder>/t6mp_guest_fov.elf` |
+
+   Tap **SAVE**, then close T6Requiem completely (swipe it away from your recent apps) and start it
+   again. The app then loads the patched engine instead of its own.
 4. The menu slider works the same as on the Switch: patch `patch_zm.ff` / `patch_mp.ff` from
    `zone/all/` in your game folder.
 
-After every T6Requiem update, patch the new APK again: the page finds the right bytes by itself,
-but an old patched engine doesn't fit a newer app. To undo, switch the variables off.
+To undo, switch the variables off and tap **SAVE**.
 
-## Works with every Requiem update
+## After a Requiem update
+
+The page finds the right spots in each new version by itself (see below), so you can always patch
+the newest one. What an update means for your patched files:
+
+| | After updating |
+|---|---|
+| **Switch:** `t6zm.nro`, `t6mp.nro` | The update replaces them, so the patch is gone. Patch the new ones again. Copy the whole new release first, including `t6game.nro`, otherwise the game says it's out of date. |
+| **Android:** `t6zm_guest_fov.elf`, `t6mp_guest_fov.elf` | These are still the old game. Patch the new `T6Requiem.apk` and replace them (same names, same place). Until you do, T6Requiem starts the old patched game, which doesn't fit the new app and can send you back to the launcher. |
+| **Android:** Environment Variables | Kept. Nothing to do. |
+| `patch_zm.ff`, `patch_mp.ff` | Not part of Requiem or the app, so updates leave them alone. Nothing to do. |
+| Your FOV and zoom settings | Kept. |
+
+## How it finds the right bytes
 
 The page doesn't use a fixed list of versions. Each Requiem update shifts the code, so the page
-finds the FOV code in your own file every time: it finds the embedded engine, the `cg_fov` and
+finds the FOV and zoom code in your own file every time: it finds the embedded engine, the `cg_fov` and
 `cg_fov_default` strings, the code that registers them and the instruction that loads the
 maximum. So it grabs the right bytes on every update by itself. It only patches when it finds
 exactly that pattern, once for each setting. If the pattern isn't found, the file is refused and
@@ -102,6 +124,31 @@ from the game itself.
 To find the two offsets the page reads the engine's code (about 8 MB), which takes a second or
 so. It then builds the patched file from pieces of your original and checks the result before you can
 download it, so even the 84 MB Multiplayer file never has to be loaded into memory whole.
+
+### Aim zoom (SIGHT ZOOM / SCOPE ZOOM)
+
+When you aim, the game blends from your FOV to a fixed zoom FOV per gun, so at a high FOV aiming
+feels like a big jump. The patch adds two settings right under FIELD OF VIEW in
+Settings → GRAPHICS: **SIGHT ZOOM** (iron sights, red dots, ACOGs) and **SCOPE ZOOM** (sniper
+scopes), each with NORMAL, SCALE WITH FOV (zoom FOV × your FOV / 65), NO ZOOM (aiming keeps your
+FOV) or a zoom strength of 25% to 150% (100% is normal). They are saved like any other setting.
+
+How it's done, all found by pattern like the FOV limit:
+
+- The call to the function that loads a gun's three zoom FOVs (`BG_GetADSZoomFOV`, the one that
+  reads fields `0x224`, `0x228` and `0x22c`) inside `CG_GetWeaponViewFov` is redirected to a
+  small added routine (58 instructions).
+- The routine calls the original, asks `BG_GetOverlayMaterial` whether the gun has a scope
+  overlay, looks up `cg_adsZoomSights` or `cg_adsZoomScopes` with the engine's `Dvar_FindVar`
+  and adjusts each zoom FOV.
+- It is placed where a DirectInput error text was ("SendDeviceData failed because…"), which the
+  Switch and Android never show. Its first byte becomes 0, so it would show as empty anyway.
+- The menu rows go into Requiem's own GRAPHICS menu code, which is Lua text inside the engine.
+  That text is replaced by the same code plus the two rows at the same length (its PERFORMANCE
+  MODE description is shorter to make room). The rows are placed right after the FOV slider.
+
+Older Requiem builds without that GRAPHICS menu code only get the FOV patch. This part is in
+[`zoom.js`](zoom.js).
 
 ### The menu slider (`patch_zm.ff` / `patch_mp.ff`)
 

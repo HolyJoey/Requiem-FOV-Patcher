@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Requiem FOV Patcher</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b93d0b'/%3E%3Cpath d='M12 46 32 18l20 28' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='46' r='5' fill='%23fff'/%3E%3C/svg%3E">
-<meta name="description" content="Unlock a higher FOV in BO2 Requiem: Requiem NX on the Switch and T6Requiem on Android, including the FOV slider in the game's menu. Patches your own files, locally in your browser.">
+<meta name="description" content="Unlock a higher FOV in BO2 Requiem: Requiem NX on the Switch and T6Requiem on Android, including the FOV slider in the game's menu and aim zoom settings. Patches your own files, locally in your browser.">
 <style>
 :root{
   --bg:#f4f5f7; --surface:#ffffff; --surface-2:#eef0f3; --text:#16181d; --muted:#5b6170;
@@ -106,7 +106,12 @@ th{color:var(--muted);font-weight:600}
 .badge.warn{color:var(--warn);border-color:currentColor;background:transparent}
 .kvline{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0}
 .kvline code{word-break:break-all}
-#envLines{white-space:pre-wrap;word-break:break-all}
+#envLines .ev{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:8px}
+#envLines .ev b{display:block;margin-bottom:4px}
+#envLines .kv{display:flex;align-items:center;gap:8px;margin-top:4px}
+#envLines .kv span{flex:0 0 3.2em;font-size:13px;opacity:.75}
+#envLines .kv code{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-all}
+#envLines .cp{flex:none;width:auto;min-width:0;margin:0;padding:2px 10px;font-size:12px}
 .dirbox{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
 .dirbox input{width:100%;box-sizing:border-box;font:inherit;font-family:ui-monospace,monospace;font-size:.85rem;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
 .checklist{margin:8px 0 0;padding-left:20px}
@@ -154,7 +159,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
 <div class="wrap">
   <header>
     <h1>Requiem <span>FOV patcher</span></h1>
-    <p class="lede">Higher FOV (up to 160) in BO2 Requiem NX on the Switch and T6Requiem on Android, for both Zombies and Multiplayer, and an FOV slider in the game's options menu that goes just as high. Everything happens in your own browser: your files are never uploaded.</p>
+    <p class="lede">Higher FOV (up to 160) in BO2 Requiem NX on the Switch and T6Requiem on Android, for both Zombies and Multiplayer, and an FOV slider in the game's options menu that goes just as high. It also adds <b>SIGHT ZOOM</b> and <b>SCOPE ZOOM</b> to the game's settings, so aiming down sights can scale with your FOV. Everything happens in your own browser: your files are never uploaded.</p>
   </header>
 
   <section class="card" id="android">
@@ -218,7 +223,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
           </table>
         </li>
       </ol>
-      <p class="muted small" style="margin:10px 0 0"><b>Updating Requiem later?</b> Copy the whole new release to the SD card (including <code>t6game.nro</code>), then patch the new files here again.</p>
+      <p class="muted small" style="margin:10px 0 0"><b>Updating Requiem later?</b> See <a href="#update">After a Requiem update</a> below.</p>
     </div>
     <div id="platAndroid" hidden>
       <ol class="steps">
@@ -236,19 +241,25 @@ footer a,.card a:not(.btn){color:var(--accent)}
             </tbody>
           </table>
         </li>
-        <li><b>Tell T6Requiem to use the patched game.</b> Open T6Requiem's options → <b>Environment Variables</b> (<i>Variáveis de ambiente</i>). Tap <b>ADD</b>, enter the name and value below, and tap <b>SAVE</b>. Do this once per <code>.elf</code> you use.
-          <pre id="envLines"></pre>
-          <button type="button" class="btn secondary" id="copyEnv" style="margin-top:10px">Copy</button>
+        <li><b>Tell T6Requiem to use the patched game.</b> In the T6Requiem launcher (before you start a mode), tap <b>MENU</b> → <b>Graphics</b>, scroll down to <b>Environment Variables</b> (<i>Variáveis de ambiente</i>) and tap <b>OPEN</b>. Tap <b>ADD</b> and fill in the two fields, <b>Name</b> and <b>Value</b>, as below: one row for Zombies and one for Multiplayer. You don't add the file itself, only where it is (the Value). Then tap <b>SAVE</b>.
+          <div id="envLines"></div>
         </li>
-        <li><b>Check it's saved:</b> <code>T6_GUEST_ELF_ZM</code> should now show under <b>Applied at next start</b> (<i>Variáveis aplicadas ao iniciar o jogo</i>). Then close T6Requiem completely and start it again.</li>
+        <li><b>Check it's saved:</b> <code>T6_GUEST_ELF_ZM</code> and <code>T6_GUEST_ELF_MP</code> should now show under <b>Applied at next start</b> (<i>Variáveis aplicadas ao iniciar o jogo</i>). Then close T6Requiem completely (swipe it away from your recent apps) and start it again.</li>
       </ol>
-      <p class="muted small" style="margin:10px 0 0"><b>Updated T6Requiem later?</b> Run the new APK through this page again and replace the <code>.elf</code> files. An old one doesn't fit a newer app.</p>
+      <p class="muted small" style="margin:10px 0 0"><b>Updating T6Requiem later?</b> See <a href="#update">After a Requiem update</a> below.</p>
     </div>
   </section>
 
   <section class="card">
     <h2><span class="step">4</span><span>Set your FOV in the game</span></h2>
-    <p style="margin-top:0">Go to <b>Options → Graphics → Field of View</b> and slide it up. It goes up to <b id="caseMax">120</b>, and the game remembers it.</p>
+    <p style="margin-top:0">In the game, go to <b>Settings → GRAPHICS → FIELD OF VIEW</b> and slide it up. It goes up to <b id="caseMax">120</b>, and the game remembers it.</p>
+    <p>Right under it are <b>SIGHT ZOOM</b> (iron sights, red dots, ACOGs) and <b>SCOPE ZOOM</b> (sniper scopes): how much the view zooms in when you aim.</p>
+    <ul class="small" style="margin:0 0 12px;padding-left:20px">
+      <li><b>NORMAL</b>: the game's own zoom.</li>
+      <li><b>SCALE WITH FOV</b>: the aimed view widens along with your FOV, so aiming feels the same as at the normal FOV (65).</li>
+      <li><b>NO ZOOM</b>: aiming keeps your FOV, only the gun comes up.</li>
+      <li><b>25% – 150%</b>: the zoom strength. 100% is normal, 50% is half as much zoom.</li>
+    </ul>
     <details class="tech">
       <summary>Slider snaps back to 90 or lower?</summary>
       <div class="plat-sw">
@@ -271,21 +282,45 @@ footer a,.card a:not(.btn){color:var(--accent)}
     </details>
     <details class="tech">
       <summary>Undo it</summary>
-      <div class="plat-sw"><p>Put your original files back. Lost them? Drop the patched file in step 2: for a <code>.nro</code> you get the original back, for a <code>.ff</code> a copy with the normal slider (up to 90).</p></div>
-      <div class="plat-an" hidden><p>In T6Requiem's <b>Environment Variables</b>, switch off or delete <code>T6_GUEST_ELF_ZM</code> / <code>T6_GUEST_ELF_MP</code> and tap <b>SAVE</b>. The app then uses its own game again. For the menu, drop the patched <code>.ff</code> in step 2 to get a copy with the normal slider.</p></div>
+      <div class="plat-sw"><p>Put your backups from step 2 back. Lost them? For the <code>.nro</code> files, take them from the Requiem release again (the same version). For a <code>.ff</code>, drop the patched file in step 2 to get a copy with the normal slider (up to 90).</p></div>
+      <div class="plat-an" hidden><p>In the T6Requiem launcher under <b>MENU</b> → <b>Graphics</b> → <b>Environment Variables</b>, switch off or delete <code>T6_GUEST_ELF_ZM</code> / <code>T6_GUEST_ELF_MP</code> and tap <b>SAVE</b>. The app then uses its own game again. For the menu, drop the patched <code>.ff</code> in step 2 to get a copy with the normal slider.</p></div>
     </details>
   </section>
 
   <section class="card">
-    <h2>Works with every Requiem update</h2>
-    <p class="muted" style="margin:0">The page doesn't use a fixed list of versions. It looks for the FOV code in your own file and finds the right bytes by itself, so it works on every Requiem update. It only patches when it finds exactly the instructions it expects. If the code can't be found, the file is refused and nothing is changed.</p>
+    <h2 id="update">After a Requiem update</h2>
+    <p style="margin-top:0">The page finds the right spots in every new version by itself, so you can always patch the newest one.</p>
+    <div class="plat-sw">
+      <table class="where">
+        <thead><tr><th>What</th><th>After updating</th></tr></thead>
+        <tbody>
+          <tr><td><code>t6zm.nro</code><br><code>t6mp.nro</code></td><td>The update replaces them, so the patch is gone. Copy the whole new release to the SD card first (including <code>t6game.nro</code>), then <b>patch the new ones again</b> (steps 2 and 3).</td></tr>
+          <tr><td><code>patch_zm.ff</code><br><code>patch_mp.ff</code></td><td>Not part of Requiem's release, so the update leaves them alone. <b>Nothing to do.</b></td></tr>
+          <tr><td>Settings</td><td>Your FOV and zoom choices are kept.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plat-an" hidden>
+      <table class="where">
+        <thead><tr><th>What</th><th>After updating</th></tr></thead>
+        <tbody>
+          <tr><td><code>t6zm_guest_fov.elf</code><br><code>t6mp_guest_fov.elf</code></td><td>These are the old game. <b>Run the new <code>T6Requiem.apk</code> through this page and replace them</b> (same names, same place).</td></tr>
+          <tr><td>Environment Variables</td><td>Kept. <b>Nothing to do.</b></td></tr>
+          <tr><td><code>patch_zm.ff</code><br><code>patch_mp.ff</code></td><td>Not part of the app, so the update leaves them alone. <b>Nothing to do.</b></td></tr>
+          <tr><td>Settings</td><td>Your FOV and zoom choices are kept.</td></tr>
+        </tbody>
+      </table>
+      <p class="muted small" style="margin:10px 0 0"><b>Do this right after updating.</b> Until you replace the <code>.elf</code> files, T6Requiem keeps starting your old patched game, which doesn't fit the new app: the game can close and send you back to the launcher. No time now? Switch the two variables off and tap <b>SAVE</b> until you've patched the new APK.</p>
+    </div>
+    <p class="muted small" style="margin:10px 0 0">There's no fixed list of versions behind this. The page only patches what it recognises exactly: if the FOV code can't be found, the file is refused and nothing is changed; if only the zoom part can't be found, you get the FOV patch without SIGHT ZOOM / SCOPE ZOOM and the page tells you.</p>
   </section>
 
   <section class="card">
     <h2>What gets changed?</h2>
-    <p style="margin:0 0 10px"><b>The game (<code>.nro</code> on the Switch, the engine from the APK on Android):</b> the engine won't accept a value above 90 for <code>cg_fov</code> and <code>cg_fov_default</code>. At two spots one 4-byte instruction is replaced so the limit becomes 160. Nothing else changes, and the file stays the same size.</p>
+    <p style="margin:0 0 10px"><b>The game (<code>.nro</code> on the Switch, the engine from the APK on Android):</b> the engine won't accept a value above 90 for <code>cg_fov</code> and <code>cg_fov_default</code>. At two spots one 4-byte instruction is replaced so the limit becomes 160. The file stays the same size.</p>
     <p style="margin:0 0 10px"><b>The menu (.ff):</b> the options menu creates the FOV slider with a range of 65 to 90. The patch changes that 90 into the FOV you pick in step 1 (at most 160, the engine limit). These files are packed and encrypted, so the page unpacks the file, changes that one number and packs it again. The original files are signed by Treyarch, and a changed file can't keep that signature, so it's saved as an unsigned file, the same kind mods use. The game loads it the same way. The file gets a little smaller, because it's packed again.</p>
-    <p style="margin:0">Both patches only affect your own view.</p>
+    <p style="margin:0 0 10px"><b>Aim zoom (also in the game file):</b> when you aim, the game zooms to a fixed FOV per gun. The patch sends that step through a small added routine that reads your SIGHT ZOOM / SCOPE ZOOM setting and adjusts the zoom FOV (sniper scopes are told apart by their scope overlay). The routine goes where a DirectInput error text was, which the Switch and Android never show. The two menu rows are added to Requiem's own GRAPHICS menu code, which is text inside the engine; its PERFORMANCE MODE description gets shorter to make room. The file still stays the same size.</p>
+    <p style="margin:0">All of this only affects your own view.</p>
   </section>
 
   <footer>
@@ -294,6 +329,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
   </footer>
 </div>
 
+<script src="zoom.js"></script>
 <script src="patcher.js"></script>
 <script src="fastfile.js"></script>
 <script src="zip.js"></script>
@@ -365,10 +401,18 @@ footer a,.card a:not(.btn){color:var(--accent)}
     return `<b>${r.kind.name} (${r.kind.file}), ${ver}</b> ${badge()}<br>`;
   }
 
+  // What happened to SIGHT ZOOM / SCOPE ZOOM, as an extra sentence.
+  function zoomNote(r) {
+    if (r.zoom.state === 'stock') return r.patched === r.sites.length
+      ? ' It already had the FOV patch; <b>SIGHT ZOOM</b> and <b>SCOPE ZOOM</b> have now been added.'
+      : ' Includes <b>SIGHT ZOOM</b> and <b>SCOPE ZOOM</b> (step 4).';
+    if (r.zoom.state === 'unsupported') return ' <span class="muted">SIGHT ZOOM and SCOPE ZOOM need a newer Requiem, so this file only gets the FOV patch.</span>';
+    return '';
+  }
+
   function body(r) {
     const where = ` Put it in <code>/switch/t6game/</code> on your SD card, with the name <code>${r.kind.file}</code>, and replace the file that's there.`;
-    if (r.patched === 0) return `Patch applied at ${r.sites.length} spots. Download your patched file below.${where}`;
-    if (r.patched < r.sites.length) return `This file was only half patched. The missing spot has now been patched too.`;
+    if (r.needsPatch) return `Patch applied. Download your patched file below.${zoomNote(r)}${where}`;
     const back = r.canRestore
       ? ' Need the original back? Download it below.'
       : ' Want the original back? Use your backup or download Requiem again. The page can\'t restore this build by itself.';
@@ -379,11 +423,10 @@ footer a,.card a:not(.btn){color:var(--accent)}
 
   function androidBody(r) {
     const a = r.kind.android, path = ANDROID_DIR + '/' + a.out;
-    const how = `Put <code>${a.out}</code> in your game folder on the phone. Then in T6Requiem open <b>Environment Variables</b> in the options, tap <b>ADD</b> and enter:` +
+    const how = `Put <code>${a.out}</code> in your game folder on the phone. Then in the T6Requiem launcher tap <b>MENU</b> → <b>Graphics</b>, scroll down to <b>Environment Variables</b>, tap <b>OPEN</b>, then <b>ADD</b> and enter:` +
       `<span class="kvline"><b>Name</b><code>${a.env}</code><b>Value</b><code>${esc(path)}</code></span>` +
       `<span class="muted">Not your game folder? Enter yours in step 3 and the value updates. Tap <b>SAVE</b> (it should then show under <b>Applied at next start</b>) and restart the game. Patch the APK again after every T6Requiem update.</span>`;
-    if (r.patched === 0) return `Patch applied at ${r.sites.length} spots. Download the patched engine below. ` + how;
-    if (r.patched < r.sites.length) return 'This engine was only half patched. The missing spot has now been patched too. ' + how;
+    if (r.needsPatch) return `Patch applied. Download the patched engine below.${zoomNote(r)} ` + how;
     return 'This engine is already patched. Nothing to do. ' + how;
   }
 
@@ -444,6 +487,10 @@ footer a,.card a:not(.btn){color:var(--accent)}
         `<span class="change"><span class="lbl">Before</span><span>${before}</span>` +
         `<span class="lbl">After</span><span>${insn(P.NEW)}</span></span>`]);
     });
+    const z = r.zoom;
+    rows.push(['SIGHT / SCOPE ZOOM', z.state === 'patched' ? 'already added'
+      : z.state === 'unsupported' ? `not available for this build (${esc(z.why)})`
+      : z.edits.map(e => `${esc(e.what)} at <code>${P.hex(e.off)}</code>`).join('<br>')]);
     const d = document.createElement('details');
     d.className = 'tech';
     d.innerHTML = '<summary>Technical details</summary><dl class="kv">' +
@@ -589,16 +636,16 @@ footer a,.card a:not(.btn){color:var(--accent)}
       const r = await P.analyze(file, { onProgress });
       if (r.platform === 'android') return await showAndroid(r, file, ui);
       const hint = nameHint(r, file.name);
-      if (r.patched < r.sites.length) {
+      if (r.needsPatch) {
         const out = P.patch(file, r);
-        if (!(await P.verify(out, r, () => P.NEW))) throw new Error('patched file failed verification');
+        if (!(await P.verify(out, r, () => P.NEW, true))) throw new Error('patched file failed verification');
         addDownload(ui.actions, out, 'Download patched ' + r.kind.file, r.kind.file, false);
         setZipItem(r.kind.file, out);
       }
       if (r.canRestore) {
         const orig = P.restore(file, r);
         if (!(await P.verify(orig, r, i => r.known.sites[i].old))) throw new Error('restored file failed verification');
-        addDownload(ui.actions, orig, 'Download original ' + r.kind.file, r.kind.file, r.patched < r.sites.length);
+        addDownload(ui.actions, orig, 'Download original ' + r.kind.file, r.kind.file, r.needsPatch);
       }
       ui.set('ok', title(r) + body(r) + hint);
       ui.extra.replaceChildren(techDetails(r));
@@ -614,9 +661,9 @@ footer a,.card a:not(.btn){color:var(--accent)}
   // ---- Android: the engine inside T6Requiem.apk ----
 
   async function showAndroid(r, blob, ui) {
-    if (r.patched < r.sites.length) {
+    if (r.needsPatch) {
       const out = P.patch(blob, r);
-      if (!(await P.verify(out, r, () => P.NEW))) throw new Error('patched engine failed verification');
+      if (!(await P.verify(out, r, () => P.NEW, true))) throw new Error('patched engine failed verification');
       addDownload(ui.actions, out, 'Download ' + r.kind.android.out, r.kind.android.out, false);
     }
     ui.set('ok', androidTitle(r) + androidBody(r));
@@ -716,7 +763,9 @@ footer a,.card a:not(.btn){color:var(--accent)}
   // Android game folder: used in the env lines, the config path and the result boxes.
   const androidResults = [];
   function renderAndroid() {
-    $('envLines').textContent = Object.values(P.KINDS).map(k => k.android.env + '=' + ANDROID_DIR + '/' + k.android.out).join('\n');
+    const kv = (label, val) => `<div class="kv"><span>${label}</span><code>${val}</code><button type="button" class="btn secondary cp" data-copy="${val}">Copy</button></div>`;
+    $('envLines').innerHTML = Object.values(P.KINDS).map(k =>
+      `<div class="ev"><b>${k.name}</b>${kv('Name', k.android.env)}${kv('Value', esc(ANDROID_DIR + '/' + k.android.out))}</div>`).join('');
     androidResults.forEach(({ r, ui }) => ui.set('ok', androidTitle(r) + androidBody(r)));
     renderCfg();
   }
@@ -727,10 +776,11 @@ footer a,.card a:not(.btn){color:var(--accent)}
     try { localStorage.setItem('fovAndroidDir', ANDROID_DIR); } catch {}
     renderAndroid();
   });
-  $('copyEnv').addEventListener('click', async () => {
-    const btn = $('copyEnv');
-    try { await navigator.clipboard.writeText($('envLines').textContent); btn.textContent = 'Copied'; }
-    catch { const r = document.createRange(); r.selectNodeContents($('envLines')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  $('envLines').addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-copy]');
+    if (!btn) return;
+    try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = 'Copied'; }
+    catch { const r = document.createRange(); r.selectNodeContents(btn.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
     setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
   });
   document.querySelectorAll('.tabs.plat button').forEach(b => b.addEventListener('click', () => setPlat(b.dataset.plat)));

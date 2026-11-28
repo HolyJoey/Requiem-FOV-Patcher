@@ -18,6 +18,7 @@
  */
 (function (root) {
   'use strict';
+  const Z = typeof module === 'object' && module.exports ? require('./zoom.js') : root.FovZoom;
 
   const NEW = [0x00, 0x64, 0xa8, 0x52]; // movz w0, #0x4320, lsl #16  ->  max = 160.0f
   const NEW_WORD = 0x52a86400;
@@ -222,21 +223,9 @@
       const off = base + text.off + found[0];
       return { setting, off, bytes: Array.from(code.subarray(found[0], found[0] + 4)) };
     });
+    const zoom = Z.plan(code, text, ro, rodata, base);
     if (onProgress) onProgress(1);
-    return { kind: kinds[0], version, sites, known: null, method: 'auto', engine: base };
-  }
-
-  // Known build: only the bytes at the known offsets are read, so this is instant.
-  async function matchKnown(blob) {
-    for (const k of KNOWN) {
-      if (blob.size !== k.size) continue;
-      const bytes = await Promise.all(k.sites.map(s => read(blob, s.off, 4)));
-      const ok = bytes.every((b, i) => sameBytes(Array.from(b), k.sites[i].old) || sameBytes(Array.from(b), NEW));
-      if (!ok) continue;
-      return { kind: KINDS[k.kind], version: k.build, known: k, method: 'known', engine: null,
-        sites: k.sites.map((s, i) => ({ setting: SETTINGS[i], off: s.off, bytes: Array.from(bytes[i]) })) };
-    }
-    return null;
+    return { kind: kinds[0], version, sites, zoom, known: null, method: 'auto', engine: base };
   }
 
   async function isNro(blob) {
@@ -257,11 +246,11 @@
    * or throws a PatchError with code 'notnro' | 'noengine' | 'nokind' | 'nosite'.
    * status: 'tested' (known and tested on a Switch) | 'verified' (known) | 'auto' (auto-detected).
    */
-  async function analyze(blob, { onProgress, autoOnly = false } = {}) {
+  async function analyze(blob, { onProgress } = {}) {
     const nro = await isNro(blob);
     if (!nro && !(await isGuestElf(blob))) throw new PatchError('notnro', 'not an NRO or engine ELF file');
-    const r = nro ? ((!autoOnly && await matchKnown(blob)) || await autoDetect(blob, onProgress))
-      : await findInEngine(blob, 0, (await scanVersion(blob)), onProgress);
+    // Always the full analysis: the zoom patch needs the engine itself (a known build only adds its details).
+    const r = nro ? await autoDetect(blob, onProgress) : await findInEngine(blob, 0, (await scanVersion(blob)), onProgress);
     r.platform = nro ? 'switch' : 'android';
     r.size = blob.size;
     for (const s of r.sites) s.state = sameBytes(s.bytes, NEW) ? 'patched' : 'stock';
@@ -273,7 +262,9 @@
     if (r.known) r.version = r.known.build;
     r.status = r.known ? (r.known.tested ? 'tested' : 'verified') : 'auto';
     r.patched = r.sites.filter(s => s.state === 'patched').length;
-    r.canRestore = Boolean(r.known) && r.patched > 0;
+    // Restoring only knows the FOV bytes, so not once the zoom part is in.
+    r.canRestore = Boolean(r.known) && r.patched > 0 && r.zoom.state !== 'patched';
+    r.needsPatch = r.patched < r.sites.length || r.zoom.state === 'stock';
     return r;
   }
 
@@ -288,8 +279,9 @@
     return new Blob(parts, { type: 'application/octet-stream' });
   }
 
-  /** Patched copy: every site set to the 160 max. */
-  const patch = (blob, r) => withBytes(blob, r.sites.map(s => ({ off: s.off, bytes: NEW })));
+  /** Patched copy: every site set to the 160 max, plus the zoom routine and menu rows if they're not in yet. */
+  const patch = (blob, r) => withBytes(blob, r.sites.map(s => ({ off: s.off, bytes: NEW }))
+    .concat(r.zoom.state === 'stock' ? r.zoom.edits : []));
 
   /** Original copy of a known build (restores the original instructions). */
   function restore(blob, r) {
@@ -297,11 +289,17 @@
     return withBytes(blob, r.known.sites.map(s => ({ off: s.off, bytes: s.old })));
   }
 
-  /** Checks that `out` has exactly `expected` (4 bytes) at every site and the same size as the input. */
-  async function verify(out, r, expected) {
+  /**
+   * Checks that `out` has exactly `expected` (4 bytes) at every site and the same size as the input.
+   * withZoom: also check the zoom edits (for a patched copy).
+   */
+  async function verify(out, r, expected, withZoom) {
     if (out.size !== r.size) return false;
     const got = await Promise.all(r.sites.map(s => read(out, s.off, 4)));
-    return got.every((b, i) => sameBytes(Array.from(b), expected(i)));
+    if (!got.every((b, i) => sameBytes(Array.from(b), expected(i)))) return false;
+    if (!withZoom || r.zoom.state !== 'stock') return true;
+    const z = await Promise.all(r.zoom.edits.map(e => read(out, e.off, e.bytes.length)));
+    return z.every((b, i) => sameBytes(Array.from(b), r.zoom.edits[i].bytes));
   }
 
   const hex = (n, w) => '0x' + n.toString(16).padStart(w || 0, '0');
