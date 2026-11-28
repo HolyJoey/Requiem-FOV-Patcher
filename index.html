@@ -242,9 +242,11 @@ footer a,.card a:not(.btn){color:var(--accent)}
           </table>
         </li>
         <li><b>Tell T6Requiem to use the patched game.</b> In the T6Requiem launcher (before you start a mode), tap <b>MENU</b> → <b>Graphics</b>, scroll down to <b>Environment Variables</b> (<i>Variáveis de ambiente</i>) and tap <b>OPEN</b>. Tap <b>ADD</b> and fill in the two fields, <b>Name</b> and <b>Value</b>, as below: one row for Zombies and one for Multiplayer. You don't add the file itself, only where it is (the Value). Then tap <b>SAVE</b>.
+          <br><b>Use the Copy buttons.</b> The Value is the full path to the <code>.elf</code> file: it starts with <code>/storage/</code> and ends with the file name. Only the folder, or a path without the <code>/</code> at the start, won't work.
           <div id="envLines"></div>
         </li>
-        <li><b>Check it's saved:</b> <code>T6_GUEST_ELF_ZM</code> and <code>T6_GUEST_ELF_MP</code> should now show under <b>Applied at next start</b> (<i>Variáveis aplicadas ao iniciar o jogo</i>). Then close T6Requiem completely (swipe it away from your recent apps) and start it again.</li>
+        <li><b>Check it's saved:</b> <code>T6_GUEST_ELF_ZM</code> and <code>T6_GUEST_ELF_MP</code> should now show under <b>Applied at next start</b> (<i>Variáveis aplicadas ao iniciar o jogo</i>). Then close T6Requiem completely (swipe it away from your recent apps) and start it again.
+          <br><span class="muted small">Game won't start, or no higher FOV? Check the Value against the one above. In <code>t6requiem_log.txt</code>, <code>cannot read guest image</code> means the path is wrong or the <code>.elf</code> isn't in that folder.</span></li>
       </ol>
       <p class="muted small" style="margin:10px 0 0"><b>Updating T6Requiem later?</b> See <a href="#update">After a Requiem update</a> below.</p>
     </div>
@@ -338,8 +340,19 @@ footer a,.card a:not(.btn){color:var(--accent)}
 (() => {
   const P = window.FovPatcher, F = window.FovFastfile, Z = window.FovZip, A = window.FovApk;
   const ANDROID_DEFAULT = '/storage/emulated/0/Download/t6game';
+  // Turn whatever people type into a full folder path: "storage/emulated/0/x", "sdcard/x",
+  // "Download/x" or a pasted ".../t6zm_guest_fov.elf" all become "/storage/emulated/0/...".
+  function normDir(v) {
+    let d = String(v || '').trim().replace(/\\/g, '/').replace(/\/+/g, '/').replace(/\/$/, '');
+    d = d.replace(/\/[^/]*\.(elf|ff)$/i, '');
+    if (!d) return ANDROID_DEFAULT;
+    d = d.replace(/^\/?(sdcard|storage\/self\/primary)(?=\/|$)/i, '/storage/emulated/0');
+    if (/^\/?storage\//i.test(d)) return '/' + d.replace(/^\//, '');
+    if (d.startsWith('/')) return d;
+    return '/storage/emulated/0/' + d;
+  }
   let ANDROID_DIR = ANDROID_DEFAULT;
-  try { const saved = localStorage.getItem('fovAndroidDir'); if (saved) ANDROID_DIR = saved; } catch {}
+  try { const saved = localStorage.getItem('fovAndroidDir'); if (saved) ANDROID_DIR = normDir(saved); } catch {}
   const REPO = 'https://github.com/HolyJoey/Requiem-FOV-Patcher';
   const MAX_FILES = 4;
   const SUPPORTED = ['ok', 'Supported'];
@@ -771,8 +784,9 @@ footer a,.card a:not(.btn){color:var(--accent)}
   }
   const dirInput = $('androidDir');
   dirInput.value = ANDROID_DIR;
+  dirInput.addEventListener('change', () => { dirInput.value = ANDROID_DIR; });
   dirInput.addEventListener('input', () => {
-    ANDROID_DIR = dirInput.value.trim().replace(/\/+$/, '') || ANDROID_DEFAULT;
+    ANDROID_DIR = normDir(dirInput.value);
     try { localStorage.setItem('fovAndroidDir', ANDROID_DIR); } catch {}
     renderAndroid();
   });
