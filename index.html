@@ -107,6 +107,9 @@ th{color:var(--muted);font-weight:600}
 .kvline{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0}
 .kvline code{word-break:break-all}
 #envLines{white-space:pre-wrap;word-break:break-all}
+.dirbox{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
+.dirbox input{width:100%;box-sizing:border-box;font:inherit;font-family:ui-monospace,monospace;font-size:.85rem;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
+.checklist{margin:8px 0 0;padding-left:20px}
 footer{color:var(--muted);font-size:.88rem;margin-top:28px;border-top:1px solid var(--border);padding-top:16px}
 footer a,.card a:not(.btn){color:var(--accent)}
 [hidden]{display:none!important}
@@ -206,8 +209,15 @@ footer a,.card a:not(.btn){color:var(--accent)}
     <div id="platAndroid" hidden>
     <p style="margin-top:0"><b>Updated T6Requiem?</b> Patch the new APK again first. An old patched engine doesn't fit a newer app.</p>
     <div class="case">
+      <h3>Your game folder</h3>
+      <p>The folder with <code>zone</code> and <code>main</code> in it, the one you picked in T6Requiem. Not sure? Open <code>t6requiem_log.txt</code> (in that folder) and look for the line <code>host: game folder path='…'</code>.</p>
+      <label class="dirbox">Full path of your game folder
+        <input type="text" id="androidDir" spellcheck="false" autocomplete="off" autocapitalize="off" value="/storage/emulated/0/Download/t6game">
+      </label>
+    </div>
+    <div class="case">
       <h3>Put the files in your game folder</h3>
-      <p>Your game folder is the one with <code>zone</code> and <code>main</code> in it (for example <code>/storage/emulated/0/Download/t6game</code>). Replace existing files when asked:</p>
+      <p>Replace existing files when asked:</p>
       <table class="where">
         <thead><tr><th>File</th><th>Folder in your game folder</th></tr></thead>
         <tbody>
@@ -218,9 +228,16 @@ footer a,.card a:not(.btn){color:var(--accent)}
     </div>
     <div class="case">
       <h3>Tell T6Requiem to use the patched engine</h3>
-      <p>Open <i>Settings → Environment variables</i> and add these (change the folder if yours is somewhere else):</p>
+      <p>Open <i>Settings → Environment variables</i> and add one variable per engine you patched. These use your game folder from above:</p>
       <pre id="envLines"></pre>
-      <p class="muted small" style="margin:8px 0 0">Only add the line for the engine you patched. To undo, switch the variables off: the app then uses its own engine again.</p>
+      <button type="button" class="btn secondary" id="copyEnv" style="margin-top:10px">Copy</button>
+      <ul class="checklist">
+        <li>The variable has to be <b>switched on</b> (in the app's text format: a line starting with <code>+</code> is on, <code>-</code> is off), and <b>saved</b>.</li>
+        <li>Close T6Requiem completely and start the game again: the variables are applied at the next start.</li>
+        <li>Check it worked: near the top of <code>t6requiem_log.txt</code> you should see <code>env: T6_GUEST_ELF_ZM=… applied for this start</code>. If it says <code>Environment variables is empty</code>, the variable wasn't saved or is switched off.</li>
+        <li>The slider in the game snaps back to 90 or below? Then the patched engine isn't loaded (see the check above).</li>
+      </ul>
+      <p class="muted small" style="margin:8px 0 0">To undo, switch the variables off: the app then uses its own engine again.</p>
     </div>
     </div>
     <h3 class="sub">Then set your FOV</h3>
@@ -280,7 +297,9 @@ footer a,.card a:not(.btn){color:var(--accent)}
 <script>
 (() => {
   const P = window.FovPatcher, F = window.FovFastfile, Z = window.FovZip, A = window.FovApk;
-  const ANDROID_DIR = '/storage/emulated/0/Download/t6game';
+  const ANDROID_DEFAULT = '/storage/emulated/0/Download/t6game';
+  let ANDROID_DIR = ANDROID_DEFAULT;
+  try { const saved = localStorage.getItem('fovAndroidDir'); if (saved) ANDROID_DIR = saved; } catch {}
   const REPO = 'https://github.com/HolyJoey/Requiem-FOV-Patcher';
   const MAX_FILES = 4;
   const SUPPORTED = ['ok', 'Supported'];
@@ -352,11 +371,13 @@ footer a,.card a:not(.btn){color:var(--accent)}
     return `This file is already patched. Nothing to do, just set your FOV (step 3).${back}`;
   }
 
+  const androidTitle = r => `<b>${r.kind.name} engine (${r.kind.android.file})</b> ${expBadge}<br>`;
+
   function androidBody(r) {
     const a = r.kind.android, path = ANDROID_DIR + '/' + a.out;
     const how = `Put <code>${a.out}</code> in your game folder on the phone. Then in T6Requiem open <i>Settings → Environment variables</i> and add:` +
       `<span class="kvline"><b>Name</b><code>${a.env}</code><b>Value</b><code>${esc(path)}</code></span>` +
-      `<span class="muted">Change <code>${esc(ANDROID_DIR)}</code> if your game folder is somewhere else. Patch the APK again after every T6Requiem update.</span>`;
+      `<span class="muted">Not your game folder? Enter yours in step 3 (Android) and the value updates. Switch the variable on, save, and restart the game. Patch the APK again after every T6Requiem update.</span>`;
     if (r.patched === 0) return `Patch applied at ${r.sites.length} spots. Download the patched engine below. ` + how;
     if (r.patched < r.sites.length) return 'This engine was only half patched. The missing spot has now been patched too. ' + how;
     return 'This engine is already patched. Nothing to do. ' + how;
@@ -594,7 +615,8 @@ footer a,.card a:not(.btn){color:var(--accent)}
       if (!(await P.verify(out, r, () => P.NEW))) throw new Error('patched engine failed verification');
       addDownload(ui.actions, out, 'Download ' + r.kind.android.out, r.kind.android.out, false);
     }
-    ui.set('ok', `<b>${r.kind.name} engine (${r.kind.android.file})</b> ${expBadge}<br>` + androidBody(r));
+    ui.set('ok', androidTitle(r) + androidBody(r));
+    androidResults.push({ r, ui });
     ui.extra.replaceChildren(techDetails(r));
     return r;
   }
@@ -631,6 +653,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
     urls = [];
     resultsEl.replaceChildren();
     ffEntries = [];
+    androidResults.length = 0;
     zipItems.clear();
     zipBox.hidden = true;
     dlHint.hidden = true;
@@ -678,9 +701,29 @@ footer a,.card a:not(.btn){color:var(--accent)}
     $('platAndroid').hidden = p !== 'android';
     $('step3Title').textContent = p === 'android' ? 'Put it on your phone' : 'Put it on the SD card';
     $('engineName').innerHTML = p === 'android' ? 'engine (<code>.elf</code>)' : '<code>.nro</code>';
+    renderAndroid();
+  }
+
+  // Android game folder: used in the env lines, the config path and the result boxes.
+  const androidResults = [];
+  function renderAndroid() {
     $('envLines').textContent = Object.values(P.KINDS).map(k => k.android.env + '=' + ANDROID_DIR + '/' + k.android.out).join('\n');
+    androidResults.forEach(({ r, ui }) => ui.set('ok', androidTitle(r) + androidBody(r)));
     renderCfg();
   }
+  const dirInput = $('androidDir');
+  dirInput.value = ANDROID_DIR;
+  dirInput.addEventListener('input', () => {
+    ANDROID_DIR = dirInput.value.trim().replace(/\/+$/, '') || ANDROID_DEFAULT;
+    try { localStorage.setItem('fovAndroidDir', ANDROID_DIR); } catch {}
+    renderAndroid();
+  });
+  $('copyEnv').addEventListener('click', async () => {
+    const btn = $('copyEnv');
+    try { await navigator.clipboard.writeText($('envLines').textContent); btn.textContent = 'Copied'; }
+    catch { const r = document.createRange(); r.selectNodeContents($('envLines')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  });
   document.querySelectorAll('.tabs.plat button').forEach(b => b.addEventListener('click', () => setPlat(b.dataset.plat)));
   fov.addEventListener('input', () => { fovNum.value = fov.value; renderCfg(); refreshFastfiles(); });
   // Typing: follow along as soon as the value is a valid FOV, without fighting half-typed numbers.
