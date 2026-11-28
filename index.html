@@ -111,6 +111,9 @@ th{color:var(--muted);font-weight:600}
 #envLines .kv{display:flex;align-items:center;gap:8px;margin-top:4px}
 #envLines .kv span{flex:0 0 3.2em;font-size:13px;opacity:.75}
 #envLines .kv code{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-all}
+.vdir{color:var(--accent)}
+.vfile{color:var(--text);font-weight:600}
+#envLines .legend{margin:8px 0 0;font-size:13px}
 #envLines .cp{flex:none;width:auto;min-width:0;margin:0;padding:2px 10px;font-size:12px}
 .dirbox{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
 .dirbox input{width:100%;box-sizing:border-box;font:inherit;font-family:ui-monospace,monospace;font-size:.85rem;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
@@ -432,12 +435,13 @@ footer a,.card a:not(.btn){color:var(--accent)}
     return `This file is already patched. Nothing to do, just set your FOV (step 4).${back}`;
   }
 
+  const valueHtml = file => `<span class="vdir">${esc(ANDROID_DIR)}/</span><span class="vfile">${esc(file)}</span>`;
   const androidTitle = r => `<b>${r.kind.name} engine (${r.kind.android.file})</b> ${expBadge}<br>`;
 
   function androidBody(r) {
-    const a = r.kind.android, path = ANDROID_DIR + '/' + a.out;
+    const a = r.kind.android;
     const how = `Put <code>${a.out}</code> in your game folder on the phone. Then in the T6Requiem launcher tap <b>MENU</b> → <b>Graphics</b>, scroll down to <b>Environment Variables</b>, tap <b>OPEN</b>, then <b>ADD</b> and enter:` +
-      `<span class="kvline"><b>Name</b><code>${a.env}</code><b>Value</b><code>${esc(path)}</code></span>` +
+      `<span class="kvline"><b>Name</b><code>${a.env}</code><b>Value</b><code>${valueHtml(a.out)}</code></span>` +
       `<span class="muted">Not your game folder? Enter yours in step 3 and the value updates. Tap <b>SAVE</b> (it should then show under <b>Applied at next start</b>) and restart the game. Patch the APK again after every T6Requiem update.</span>`;
     if (r.needsPatch) return `Patch applied. Download the patched engine below.${zoomNote(r)} ` + how;
     return 'This engine is already patched. Nothing to do. ' + how;
@@ -776,9 +780,10 @@ footer a,.card a:not(.btn){color:var(--accent)}
   // Android game folder: used in the env lines, the config path and the result boxes.
   const androidResults = [];
   function renderAndroid() {
-    const kv = (label, val) => `<div class="kv"><span>${label}</span><code>${val}</code><button type="button" class="btn secondary cp" data-copy="${val}">Copy</button></div>`;
+    const kv = (label, val, html) => `<div class="kv"><span>${label}</span><code>${html || val}</code><button type="button" class="btn secondary cp" data-copy="${val}">Copy</button></div>`;
     $('envLines').innerHTML = Object.values(P.KINDS).map(k =>
-      `<div class="ev"><b>${k.name}</b>${kv('Name', k.android.env)}${kv('Value', esc(ANDROID_DIR + '/' + k.android.out))}</div>`).join('');
+      `<div class="ev"><b>${k.name}</b>${kv('Name', k.android.env)}${kv('Value', esc(ANDROID_DIR + '/' + k.android.out), valueHtml(k.android.out))}</div>`).join('') +
+      `<p class="legend muted"><span class="vdir">Coloured part</span> = your game folder from step 1 (an example, yours can be different). <span class="vfile">Bold part</span> = the file name, always the same.</p>`;
     androidResults.forEach(({ r, ui }) => ui.set('ok', androidTitle(r) + androidBody(r)));
     renderCfg();
   }
