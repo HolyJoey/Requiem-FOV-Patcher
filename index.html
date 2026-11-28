@@ -165,7 +165,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
     <h2><span class="step">2</span><span>Pick your files</span></h2>
     <p style="margin-top:0">There are two kinds of files: the game and the menu. On the Switch both are on your SD card. On Android the game comes from the APK and the menu from your game folder.</p>
     <ul style="margin-bottom:14px">
-      <li><b>The game</b> (needed): <code>t6zm.nro</code> (Zombies) and/or <code>t6mp.nro</code> (Multiplayer), from <code>/switch/t6game/</code> on the Switch. On Android: <code>T6Requiem.apk</code> (see <a href="#android">Android</a>). This removes the 90 limit, so the game accepts an FOV up to 160.</li>
+      <li><b>The game</b> (needed): <code>t6zm.nro</code> (Zombies) and/or <code>t6mp.nro</code> (Multiplayer), from <code>/switch/t6game/</code> on the Switch. On Android: the same <code>T6Requiem.apk</code> you installed (see <a href="#android">Android</a>). Don't have the APK anymore? Download the same version from the <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem releases</a>, or copy the installed app with an APK extractor app. This removes the 90 limit, so the game accepts an FOV up to 160.</li>
       <li><b>The menu</b> (recommended): <code>patch_zm.ff</code> and/or <code>patch_mp.ff</code>, from <code>/switch/t6game/zone/all/</code> on the Switch, or <code>zone/all/</code> in your game folder on Android. This makes the FOV slider in the game's options go up to the FOV from step 1. Without it the slider stops at 90, and you have to set your FOV in a config file instead (step 3).</li>
     </ul>
     <label class="drop" id="drop">
@@ -228,11 +228,11 @@ footer a,.card a:not(.btn){color:var(--accent)}
     </div>
     <div class="case">
       <h3>Tell T6Requiem to use the patched engine</h3>
-      <p>Open <i>Settings → Environment variables</i> and add one variable per engine you patched. These use your game folder from above:</p>
+      <p>In T6Requiem, open the options and go to <b>Environment Variables</b> (<i>Variáveis de ambiente</i>). For each engine you patched, tap <b>ADD</b>, fill in the name and the value from below, then tap <b>SAVE</b>. These use your game folder from above:</p>
       <pre id="envLines"></pre>
       <button type="button" class="btn secondary" id="copyEnv" style="margin-top:10px">Copy</button>
       <ul class="checklist">
-        <li>The variable has to be <b>switched on</b> (in the app's text format: a line starting with <code>+</code> is on, <code>-</code> is off), and <b>saved</b>.</li>
+        <li>Tap <b>SAVE</b>. Afterwards the card <b>Applied at next start</b> (<i>Variáveis aplicadas ao iniciar o jogo</i>) should list <code>T6_GUEST_ELF_ZM</code>. If the screen says there are unsaved changes, it isn't saved yet. The variable also has to be switched on (in the app's text format: a line starting with <code>+</code> is on, <code>-</code> is off).</li>
         <li>Close T6Requiem completely and start the game again: the variables are applied at the next start.</li>
         <li>Check it worked: near the top of <code>t6requiem_log.txt</code> you should see <code>env: T6_GUEST_ELF_ZM=… applied for this start</code>. If it says <code>Environment variables is empty</code>, the variable wasn't saved or is switched off.</li>
         <li>The slider in the game snaps back to 90 or below? Then the patched engine isn't loaded (see the check above).</li>
@@ -263,9 +263,9 @@ footer a,.card a:not(.btn){color:var(--accent)}
     <h2>Android (T6Requiem) <span class="badge warn">Experimental</span></h2>
     <p style="margin-top:0">On Android, <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem</a> runs the same game engine as the Switch, packed inside the app. Your APK is <b>not</b> changed: the page takes the engine out of it, patches that copy, and T6Requiem's own <i>Environment variables</i> setting tells the app to load it.</p>
     <ol style="margin:0 0 10px;padding-left:20px">
-      <li>Drop <code>T6Requiem.apk</code> in step 2 (the same APK you installed). You get <code>t6zm_guest_fov.elf</code> (Zombies) and <code>t6mp_guest_fov.elf</code> (Multiplayer).</li>
+      <li>Drop <code>T6Requiem.apk</code> in step 2 (the same APK you installed). You get <code>t6zm_guest_fov.elf</code> (Zombies) and <code>t6mp_guest_fov.elf</code> (Multiplayer). Don't have the APK anymore? Download the same version from the <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem releases</a>, or copy the installed app with an APK extractor app.</li>
       <li>Put them in your game folder on the phone (the folder with <code>zone</code> and <code>main</code> in it).</li>
-      <li>In T6Requiem, open <i>Settings → Environment variables</i> and add the lines the page shows, with the path to your game folder.</li>
+      <li>In T6Requiem, open <b>Environment Variables</b> in the options, tap <b>ADD</b>, enter the name and value the page shows, and tap <b>SAVE</b>, with the path to your game folder.</li>
       <li>For the menu slider, patch <code>patch_zm.ff</code> / <code>patch_mp.ff</code> from <code>zone/all/</code> in your game folder, the same as on the Switch.</li>
     </ol>
     <p class="muted" style="margin:0 0 8px"><b>After every T6Requiem update, patch the new APK again.</b> The page finds the right bytes by itself, but the old patched engine doesn't fit a newer app and can crash it. To undo, remove the environment variables (or switch them off).</p>
@@ -375,9 +375,9 @@ footer a,.card a:not(.btn){color:var(--accent)}
 
   function androidBody(r) {
     const a = r.kind.android, path = ANDROID_DIR + '/' + a.out;
-    const how = `Put <code>${a.out}</code> in your game folder on the phone. Then in T6Requiem open <i>Settings → Environment variables</i> and add:` +
+    const how = `Put <code>${a.out}</code> in your game folder on the phone. Then in T6Requiem open <b>Environment Variables</b> in the options, tap <b>ADD</b> and enter:` +
       `<span class="kvline"><b>Name</b><code>${a.env}</code><b>Value</b><code>${esc(path)}</code></span>` +
-      `<span class="muted">Not your game folder? Enter yours in step 3 (Android) and the value updates. Switch the variable on, save, and restart the game. Patch the APK again after every T6Requiem update.</span>`;
+      `<span class="muted">Not your game folder? Enter yours in step 3 (Android) and the value updates. Tap <b>SAVE</b> (it should then show under <b>Applied at next start</b>) and restart the game. Patch the APK again after every T6Requiem update.</span>`;
     if (r.patched === 0) return `Patch applied at ${r.sites.length} spots. Download the patched engine below. ` + how;
     if (r.patched < r.sites.length) return 'This engine was only half patched. The missing spot has now been patched too. ' + how;
     return 'This engine is already patched. Nothing to do. ' + how;
