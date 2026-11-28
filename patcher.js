@@ -25,8 +25,10 @@
   const SETTINGS = ['cg_fov', 'cg_fov_default'];
 
   const KINDS = {
-    zm: { id: 'zm', name: 'Zombies', file: 't6zm.nro', cfg: 'config_zm.cfg' },
-    mp: { id: 'mp', name: 'Multiplayer', file: 't6mp.nro', cfg: 'config_mp.cfg' },
+    zm: { id: 'zm', name: 'Zombies', file: 't6zm.nro', cfg: 'config_zm.cfg',
+      android: { file: 't6zm_guest.elf', out: 't6zm_guest_fov.elf', env: 'T6_GUEST_ELF_ZM' } },
+    mp: { id: 'mp', name: 'Multiplayer', file: 't6mp.nro', cfg: 'config_mp.cfg',
+      android: { file: 't6mp_guest.elf', out: 't6mp_guest_fov.elf', env: 'T6_GUEST_ELF_MP' } },
   };
 
   // Builds whose offsets have been checked by hand. Auto-detection handles every other build;
@@ -132,6 +134,15 @@
     return { text: get('.text'), rodata: get('.rodata') };
   }
 
+  // Release tag in a bare engine ELF (the Android build has none; then null).
+  async function scanVersion(blob) {
+    for (let pos = 0; pos < blob.size; pos += CHUNK) {
+      const m = VERSION_RE.exec(latin1(await read(blob, pos, CHUNK + OVERLAP)));
+      if (m) return m[1];
+    }
+    return null;
+  }
+
   // ---- step 2: find the patch site for one setting ----
 
   const isAdrp = w => (w & 0x9f000000) >>> 0 === 0x90000000;
@@ -232,6 +243,14 @@
     return blob.size > 0x20 && latin1(await read(blob, 0x10, 4)) === 'NRO0';
   }
 
+  // Android (T6Requiem, experimental): the engine as a bare 32-bit AArch64 ELF, as shipped in the
+  // APK under assets/guest/. Same engine and same patch as inside the Switch .nro.
+  async function isGuestElf(blob) {
+    if (blob.size < 52) return false;
+    const h = await read(blob, 0, 20);
+    return sameBytes(Array.from(h.subarray(0, 4)), ELF_MAGIC) && h[4] === 1 && (h[18] | (h[19] << 8)) === EM_AARCH64;
+  }
+
   /**
    * Analyses a .nro. Resolves to
    *   { kind, version, known, status, sites: [{ setting, off, bytes, state }], patched, canRestore }
@@ -239,8 +258,11 @@
    * status: 'tested' (known and tested on a Switch) | 'verified' (known) | 'auto' (auto-detected).
    */
   async function analyze(blob, { onProgress, autoOnly = false } = {}) {
-    if (!(await isNro(blob))) throw new PatchError('notnro', 'not an NRO file');
-    const r = (!autoOnly && await matchKnown(blob)) || await autoDetect(blob, onProgress);
+    const nro = await isNro(blob);
+    if (!nro && !(await isGuestElf(blob))) throw new PatchError('notnro', 'not an NRO or engine ELF file');
+    const r = nro ? ((!autoOnly && await matchKnown(blob)) || await autoDetect(blob, onProgress))
+      : await findInEngine(blob, 0, (await scanVersion(blob)), onProgress);
+    r.platform = nro ? 'switch' : 'android';
     r.size = blob.size;
     for (const s of r.sites) s.state = sameBytes(s.bytes, NEW) ? 'patched' : 'stock';
     if (!r.known) {

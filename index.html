@@ -104,6 +104,8 @@ th{color:var(--muted);font-weight:600}
 .badge{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);white-space:nowrap}
 .badge.ok{color:var(--ok);border-color:currentColor;background:transparent}
 .badge.warn{color:var(--warn);border-color:currentColor;background:transparent}
+.kvline{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0}
+.kvline code{word-break:break-all}
 footer{color:var(--muted);font-size:.88rem;margin-top:28px;border-top:1px solid var(--border);padding-top:16px}
 footer a,.card a:not(.btn){color:var(--accent)}
 [hidden]{display:none!important}
@@ -161,11 +163,12 @@ footer a,.card a:not(.btn){color:var(--accent)}
     <ul style="margin-bottom:14px">
       <li><b>The game</b> (needed): <code>t6zm.nro</code> (Zombies) and/or <code>t6mp.nro</code> (Multiplayer), from <code>/switch/t6game/</code>. This removes the 90 limit, so the game accepts an FOV up to 160.</li>
       <li><b>The menu</b> (recommended): <code>patch_zm.ff</code> and/or <code>patch_mp.ff</code>, from <code>/switch/t6game/zone/all/</code>. This makes the FOV slider in the game's options go up to the FOV from step 1. Without it the slider stops at 90, and you have to set your FOV in a config file instead (step 3).</li>
+      <li><b>Android</b> <span class="badge warn">Experimental</span>: <code>T6Requiem.apk</code> instead of the <code>.nro</code> files. See <a href="#android">Android</a> below.</li>
     </ul>
     <label class="drop" id="drop">
       <input type="file" id="file" multiple>
       <strong><span class="pointer-only">Drop your files here or click to choose</span><span class="touch-only">Tap to choose your files</span></strong>
-      <small>The page recognises each file by itself. You can add up to 4 files at once (both .nro files and both .ff files).</small>
+      <small>The page recognises each file by itself. You can add up to 4 files at once (both .nro files and both .ff files, or the .apk).</small>
     </label>
     <div class="zipbox" id="zipBox" hidden>
       <button type="button" class="btn" id="zipBtn">Download everything as one zip</button>
@@ -213,13 +216,22 @@ footer a,.card a:not(.btn){color:var(--accent)}
     <p class="muted" style="margin:14px 0 0">Want to undo it? Put your original files back. Lost them? Drop the patched file in here: for a <code>.nro</code> you get the original back, for a <code>.ff</code> a copy with the normal slider (up to 90).</p>
   </section>
 
+  <section class="card" id="android">
+    <h2>Android (T6Requiem) <span class="badge warn">Experimental</span></h2>
+    <p style="margin-top:0">On Android, <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem</a> runs the same game engine as the Switch, packed inside the app. Your APK is <b>not</b> changed: the page takes the engine out of it, patches that copy, and T6Requiem's own <i>Environment variables</i> setting tells the app to load it.</p>
+    <ol style="margin:0 0 10px;padding-left:20px">
+      <li>Drop <code>T6Requiem.apk</code> in step 2 (the same APK you installed). You get <code>t6zm_guest_fov.elf</code> (Zombies) and <code>t6mp_guest_fov.elf</code> (Multiplayer).</li>
+      <li>Put them in your game folder on the phone (the folder with <code>zone</code> and <code>main</code> in it).</li>
+      <li>In T6Requiem, open <i>Settings → Environment variables</i> and add the lines the page shows, with the path to your game folder.</li>
+      <li>For the menu slider, patch <code>patch_zm.ff</code> / <code>patch_mp.ff</code> from <code>zone/all/</code> in your game folder, the same as on the Switch.</li>
+    </ol>
+    <p class="muted" style="margin:0 0 8px"><b>After every T6Requiem update, patch the new APK again.</b> The page finds the right bytes by itself, but the old patched engine doesn't fit a newer app and can crash it. To undo, remove the environment variables (or switch them off).</p>
+    <p class="muted" style="margin:0">Experimental: this hasn't been tested on many phones yet. If something goes wrong, switch the variables off and the app uses its own engine again.</p>
+  </section>
+
   <section class="card">
-    <h2>Supported versions</h2>
-    <table>
-      <thead><tr><th>File</th><th>Build</th><th>Status</th></tr></thead>
-      <tbody id="versions"></tbody>
-    </table>
-    <p class="muted" style="margin:12px 0 0"><b>Newer Requiem versions work too.</b> The page looks for the FOV code in your file by itself and only patches it when it finds exactly the instructions it expects. Those builds show up as <span class="badge warn">Auto-detected</span> until they have been tested on a Switch. If the code can't be found, the file is refused and nothing is changed.</p>
+    <h2>Works with every Requiem update</h2>
+    <p class="muted" style="margin:0">The page doesn't use a fixed list of versions. It looks for the FOV code in your own file and finds the right bytes by itself, so it works on every Requiem update. It only patches when it finds exactly the instructions it expects. If the code can't be found, the file is refused and nothing is changed.</p>
   </section>
 
   <section class="card">
@@ -238,21 +250,19 @@ footer a,.card a:not(.btn){color:var(--accent)}
 <script src="patcher.js"></script>
 <script src="fastfile.js"></script>
 <script src="zip.js"></script>
+<script src="apk.js"></script>
 <script>
 (() => {
-  const P = window.FovPatcher, F = window.FovFastfile, Z = window.FovZip;
-  const RELEASES = 'https://github.com/HDErick/BO2-Requiem-NX/releases';
+  const P = window.FovPatcher, F = window.FovFastfile, Z = window.FovZip, A = window.FovApk;
+  const ANDROID_DIR = '/storage/emulated/0/Download/t6game';
   const REPO = 'https://github.com/HolyJoey/BO2-switch-fov';
   const MAX_FILES = 4;
-  const STATUS = {
-    tested: ['ok', 'Tested on Switch'],
-    verified: ['ok', 'Supported'],
-    auto: ['warn', 'Auto-detected'],
-  };
+  const SUPPORTED = ['ok', 'Supported'];
   const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
   const bytes = n => n.toLocaleString('en-US');
-  const badge = status => `<span class="badge ${STATUS[status][0]}">${STATUS[status][1]}</span>`;
+  const badge = () => `<span class="badge ${SUPPORTED[0]}">${SUPPORTED[1]}</span>`;
+  const expBadge = '<span class="badge warn">Android, experimental</span>';
 
   const $ = id => document.getElementById(id);
   const resultsEl = $('results'), dlHint = $('dlHint');
@@ -290,24 +300,12 @@ footer a,.card a:not(.btn){color:var(--accent)}
     }
   });
 
-  // Supported versions table: the hand-checked builds, plus a row for everything newer.
-  $('versions').innerHTML = P.KNOWN.filter(k => !k.hidden).map(k => {
-    const kind = P.KINDS[k.kind], status = k.tested ? 'tested' : 'verified';
-    const build = k.gone ? k.build : '<a href="' + RELEASES + '/tag/' + k.build + '" rel="noopener">' + k.build + '</a>';
-    return `<tr><td><code>${kind.file}</code><br><span class="muted">${kind.name}</span></td>` +
-      `<td>${build}${k.note ? ' <span class="muted small">(' + k.note + ')</span>' : ''}<br><span class="muted">${bytes(k.size)} bytes</span></td>` +
-      `<td>${badge(status)}${k.tested ? '' : '<br><span class="muted small">Not tested in game yet</span>'}</td></tr>`;
-  }).join('') +
-    '<tr><td>Both files<br><span class="muted">Zombies and Multiplayer</span></td>' +
-    `<td>Newer releases<br><span class="muted">any size</span></td><td>${badge('auto')}</td></tr>` +
-    '<tr><td><code>patch_zm.ff</code> and <code>patch_mp.ff</code><br><span class="muted">The menu</span></td>' +
-    `<td>BO2 PC game data<br><span class="muted">the files you add to Requiem yourself</span></td><td>${badge('tested')}</td></tr>`;
-
   const MSG = {
     reading: (name, pct) => `Reading <b>${esc(name)}</b>…` + (pct ? ' ' + pct + '%' : ''),
     notnro: name => `<b>${esc(name)} isn't a file this page can patch.</b> Pick <code>t6zm.nro</code> / <code>t6mp.nro</code> (from <code>/switch/t6game/</code>) or <code>patch_zm.ff</code> / <code>patch_mp.ff</code> (from <code>/switch/t6game/zone/all/</code>).`,
     refused: (name, size) => `<b>${esc(name)}: FOV code not found.</b> This file (${bytes(size)} bytes) isn't a Requiem <code>t6zm.nro</code> or <code>t6mp.nro</code>, or this Requiem version changed the code too much. Nothing was changed. (<code>t6game.nro</code> is the launcher and doesn't need patching.) If it is a Requiem file, please report it so the page can be updated.`,
     readerr: name => `<b>${esc(name)} could not be read.</b> Please try again.`,
+    apkrefused: (name, why) => `<b>${esc(name)}: no game engine found.</b> This doesn't look like a T6Requiem APK (${esc(why)}). Nothing was changed.`,
     toomany: n => `You added ${n} files. Only the first ${MAX_FILES} are handled.`,
     ffzone: name => `<b>${esc(name)} isn't one of the menu files.</b> Only <code>patch_zm.ff</code> and <code>patch_mp.ff</code> from <code>/switch/t6game/zone/all/</code> need patching. Nothing was changed.`,
     ffrefused: (name, size) => `<b>${esc(name)}: FOV slider not found.</b> This file (${bytes(size)} bytes) looks like a menu file, but the slider isn't where the page expects it. Nothing was changed. Please report it so the page can be updated.`,
@@ -315,18 +313,27 @@ footer a,.card a:not(.btn){color:var(--accent)}
 
   function title(r) {
     const ver = r.version ? `Requiem ${esc(r.version)}` : 'Requiem (unknown version)';
-    return `<b>${r.kind.name} (${r.kind.file}), ${ver}</b> ${badge(r.status)}<br>`;
+    return `<b>${r.kind.name} (${r.kind.file}), ${ver}</b> ${badge()}<br>`;
   }
 
   function body(r) {
-    const untested = r.status === 'tested' ? '' : ' This version hasn\'t been tested on a Switch yet, so keep your original file.';
     const where = ` Put it in <code>/switch/t6game/</code> on your SD card, with the name <code>${r.kind.file}</code>, and replace the file that's there.`;
-    if (r.patched === 0) return `Patch applied at ${r.sites.length} spots. Download your patched file below.${where}${untested}`;
-    if (r.patched < r.sites.length) return `This file was only half patched. The missing spot has now been patched too.${untested}`;
+    if (r.patched === 0) return `Patch applied at ${r.sites.length} spots. Download your patched file below.${where}`;
+    if (r.patched < r.sites.length) return `This file was only half patched. The missing spot has now been patched too.`;
     const back = r.canRestore
       ? ' Need the original back? Download it below.'
-      : ' Want the original back? Use your backup or download Requiem again. This version isn\'t in the list yet, so the page can\'t restore it.';
+      : ' Want the original back? Use your backup or download Requiem again. The page can\'t restore this build by itself.';
     return `This file is already patched. Nothing to do, just set your FOV (step 3).${back}`;
+  }
+
+  function androidBody(r) {
+    const a = r.kind.android, path = ANDROID_DIR + '/' + a.out;
+    const how = `Put <code>${a.out}</code> in your game folder on the phone. Then in T6Requiem open <i>Settings → Environment variables</i> and add:` +
+      `<span class="kvline"><b>Name</b><code>${a.env}</code><b>Value</b><code>${esc(path)}</code></span>` +
+      `<span class="muted">Change <code>${esc(ANDROID_DIR)}</code> if your game folder is somewhere else. Patch the APK again after every T6Requiem update.</span>`;
+    if (r.patched === 0) return `Patch applied at ${r.sites.length} spots. Download the patched engine below. ` + how;
+    if (r.patched < r.sites.length) return 'This engine was only half patched. The missing spot has now been patched too. ' + how;
+    return 'This engine is already patched. Nothing to do. ' + how;
   }
 
   const nameHint = (r, f) => f.toLowerCase() === r.kind.file ? '' :
@@ -490,7 +497,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
     setZipItem(r.kind.file, patched);
     if (normal) addDownload(ui.actions, normal, `Download ${r.kind.file} with the normal slider (up to ${F.OLD_MAX})`, r.kind.file, true);
     e.urls = urls.slice(before);
-    ui.set('ok', `<b>${r.kind.name} menu (${r.kind.file})</b> ${badge('tested')}<br>` + ffBody(r, max) + nameHint(r, file.name));
+    ui.set('ok', `<b>${r.kind.name} menu (${r.kind.file})</b> ${badge()}<br>` + ffBody(r, max) + nameHint(r, file.name));
     const wasOpen = Boolean(ui.extra.querySelector('details')?.open);
     const d = ffTech(r, max);
     d.open = wasOpen;
@@ -525,7 +532,9 @@ footer a,.card a:not(.btn){color:var(--accent)}
     };
     try {
       if (await F.isFastfile(file)) return await handleFastfile(file, ui, onProgress);
+      if (await A.isZip(file)) return await handleApk(file, ui);
       const r = await P.analyze(file, { onProgress });
+      if (r.platform === 'android') return await showAndroid(r, file, ui);
       const hint = nameHint(r, file.name);
       if (r.patched < r.sites.length) {
         const out = P.patch(file, r);
@@ -538,7 +547,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
         if (!(await P.verify(orig, r, i => r.known.sites[i].old))) throw new Error('restored file failed verification');
         addDownload(ui.actions, orig, 'Download original ' + r.kind.file, r.kind.file, r.patched < r.sites.length);
       }
-      ui.set(r.status === 'auto' && r.patched === 0 ? 'warn' : 'ok', title(r) + body(r) + hint);
+      ui.set('ok', title(r) + body(r) + hint);
       ui.extra.replaceChildren(techDetails(r));
       return r;
     } catch (err) {
@@ -547,6 +556,44 @@ footer a,.card a:not(.btn){color:var(--accent)}
       if (err instanceof P.PatchError && err.code !== 'notnro' && err.code !== 'ffzone') addReport(ui, err, file);
       return null;
     }
+  }
+
+  // ---- Android (experimental): the engine inside T6Requiem.apk ----
+
+  async function showAndroid(r, blob, ui) {
+    if (r.patched < r.sites.length) {
+      const out = P.patch(blob, r);
+      if (!(await P.verify(out, r, () => P.NEW))) throw new Error('patched engine failed verification');
+      addDownload(ui.actions, out, 'Download ' + r.kind.android.out, r.kind.android.out, false);
+    }
+    ui.set('ok', `<b>${r.kind.name} engine (${r.kind.android.file})</b> ${expBadge}<br>` + androidBody(r));
+    ui.extra.replaceChildren(techDetails(r));
+    return r;
+  }
+
+  async function handleApk(file, ui) {
+    ui.set('info', `Unpacking the game engine from <b>${esc(file.name)}</b>…`);
+    let guests;
+    try {
+      guests = await A.extractGuests(file, Z.crc32);
+    } catch (err) {
+      if (err instanceof A.ApkError) { ui.set('err', MSG.apkrefused(file.name, err.message)); return null; }
+      throw err;
+    }
+    let last = null;
+    for (let i = 0; i < guests.length; i++) {
+      const g = guests[i], name = g.path.split('/').pop();
+      const gui = i === 0 ? ui : newResult(name);
+      gui.set('info', MSG.reading(name));
+      try {
+        last = await showAndroid(await P.analyze(g.blob), g.blob, gui);
+      } catch (err) {
+        gui.actions.replaceChildren();
+        gui.set('err', refusal(err, { name: file.name + ' → ' + name, size: g.blob.size }));
+        if (err instanceof P.PatchError) addReport(gui, err, { name: file.name + ' → ' + name, size: g.blob.size });
+      }
+    }
+    return last;
   }
 
   async function handleFiles(list) {

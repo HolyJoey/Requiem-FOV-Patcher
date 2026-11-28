@@ -50,32 +50,36 @@ Works in any modern browser, on desktop and on phones.
    ```
 
 To undo it, put your original files back. Lost your backup? Drop the patched file into the page:
-for a `.nro` it gives you the original back (for the builds listed below), for a `.ff` a copy
-with the normal slider (up to 90).
+for a `.nro` it gives you the original back when it knows that build's original bytes, for a
+`.ff` a copy with the normal slider (up to 90).
 
-## Supported versions
+## Android (T6Requiem): experimental
 
-| File | Requiem release | Size (bytes) | Status |
-|---|---|---|---|
-| `t6zm.nro` (Zombies) | [0.3.1](https://github.com/HDErick/BO2-Requiem-NX/releases/tag/0.3.1) | 52,290,109 | Tested on Switch |
-| `t6mp.nro` (Multiplayer) | [0.3.1](https://github.com/HDErick/BO2-Requiem-NX/releases/tag/0.3.1) | 84,924,164 | Tested on Switch |
-| `t6zm.nro` (Zombies) | 0.3.0 | 52,277,821 | Tested on Switch |
-| `t6mp.nro` (Multiplayer) | 0.3.0 | 84,911,876 | Tested on Switch |
-| `t6zm.nro` (Zombies) | [0.2.5](https://github.com/HDErick/BO2-Requiem-NX/releases/tag/0.2.5) | 51,335,533 | Tested on Switch |
-| `t6mp.nro` (Multiplayer) | [0.2.5](https://github.com/HDErick/BO2-Requiem-NX/releases/tag/0.2.5) | 83,981,876 | Tested on Switch |
-| `patch_zm.ff`, `patch_mp.ff` (the menu) | BO2 PC game data (not part of Requiem) | any | Tested on Switch |
+[T6Requiem](https://github.com/SoldadoGhost/T6Requiem-APK) runs the same engine on Android, packed
+inside the app as `assets/guest/t6zm_guest.elf` and `t6mp_guest.elf`. The APK itself is **not**
+changed (it stays signed, and auto-updates keep working):
 
-**Other and newer versions are detected automatically.** Each Requiem update shifts the code, so
-the page looks for the FOV code in your file by itself: it finds the embedded engine, the
-`cg_fov` and `cg_fov_default` strings, the code that registers them and the instruction that
-loads the maximum. It only patches when it finds exactly that pattern, once for each setting.
-Those builds are marked *Auto-detected* until they've been tested on a Switch. If the pattern
-isn't found, the file is refused and nothing gets changed.
+1. Drop `T6Requiem.apk` on the page. It unpacks both engines in the browser, checks their CRC-32,
+   finds the FOV code the same way as in a Switch `.nro` and patches it. You get
+   `t6zm_guest_fov.elf` and `t6mp_guest_fov.elf`.
+2. Put them in your game folder on the phone (the folder with `zone` and `main` in it).
+3. In T6Requiem, open *Settings → Environment variables* and add
+   `T6_GUEST_ELF_ZM` = `/storage/emulated/0/<your game folder>/t6zm_guest_fov.elf`
+   (and `T6_GUEST_ELF_MP` for Multiplayer). The app then loads that engine instead of its own.
+4. The menu slider works the same as on the Switch: patch `patch_zm.ff` / `patch_mp.ff` from
+   `zone/all/` in your game folder.
 
-Auto-detection gives the same offsets as the hand-checked ones for every release so far
-(0.0.1, 0.2.2 to 0.2.5, both uploads of 0.3.0 and 0.3.1). The page can only restore an original for
-the builds in the table (and the first upload of 0.3.0, which was replaced under the same tag),
-because for other builds it doesn't know the original bytes once a file is patched.
+After every T6Requiem update, patch the new APK again: the page finds the right bytes by itself,
+but an old patched engine doesn't fit a newer app. To undo, switch the variables off.
+
+## Works with every Requiem update
+
+The page doesn't use a fixed list of versions. Each Requiem update shifts the code, so the page
+finds the FOV code in your own file every time: it finds the embedded engine, the `cg_fov` and
+`cg_fov_default` strings, the code that registers them and the instruction that loads the
+maximum. So it grabs the right bytes on every update by itself. It only patches when it finds
+exactly that pattern, once for each setting. If the pattern isn't found, the file is refused and
+nothing gets changed.
 
 Is your file refused? Use *Copy details* or *Report on GitHub* on the page, which opens an
 issue with the file size, the Requiem version found in it and the reason.
@@ -91,29 +95,8 @@ The 160 limit is a deliberate choice, not an engine limit. It leaves room above 
 staying well clear of 180, where the view projection breaks down. The lower limit of 65 comes
 from the game itself.
 
-| File | Release | Setting | File offset | Original bytes | Patched bytes |
-|---|---|---|---|---|---|
-| `t6zm.nro` | 0.3.1 | `cg_fov` max | `0x219F9B9` | `80 5A 49 B9` | `00 64 A8 52` |
-| `t6zm.nro` | 0.3.1 | `cg_fov_default` max | `0x248AAA5` | `00 80 42 B9` | `00 64 A8 52` |
-| `t6mp.nro` | 0.3.1 | `cg_fov` max | `0x40B3BB0` | `80 DA 4B B9` | `00 64 A8 52` |
-| `t6mp.nro` | 0.3.1 | `cg_fov_default` max | `0x4399E5C` | `00 00 45 B9` | `00 64 A8 52` |
-| `t6zm.nro` | 0.3.0 | `cg_fov` max | `0x219D619` | `80 DA 44 B9` | `00 64 A8 52` |
-| `t6zm.nro` | 0.3.0 | `cg_fov_default` max | `0x24886E5` | `00 00 4E B9` | `00 64 A8 52` |
-| `t6mp.nro` | 0.3.0 | `cg_fov` max | `0x40B1810` | `80 5A 47 B9` | `00 64 A8 52` |
-| `t6mp.nro` | 0.3.0 | `cg_fov_default` max | `0x4397A9C` | `00 80 40 B9` | `00 64 A8 52` |
-| `t6zm.nro` | 0.3.0 (first upload) | `cg_fov` max | `0x219CA39` | `80 7A 43 B9` | `00 64 A8 52` |
-| `t6zm.nro` | 0.3.0 (first upload) | `cg_fov_default` max | `0x2487875` | `00 C0 4D B9` | `00 64 A8 52` |
-| `t6mp.nro` | 0.3.0 (first upload) | `cg_fov` max | `0x40B1810` | `80 BA 4A B9` | `00 64 A8 52` |
-| `t6mp.nro` | 0.3.0 (first upload) | `cg_fov_default` max | `0x439780C` | `00 00 45 B9` | `00 64 A8 52` |
-| `t6zm.nro` | 0.2.5 | `cg_fov` max | `0x20E71B9` | `80 5A 46 B9` | `00 64 A8 52` |
-| `t6zm.nro` | 0.2.5 | `cg_fov_default` max | `0x23C9405` | `00 A0 40 B9` | `00 64 A8 52` |
-| `t6mp.nro` | 0.2.5 | `cg_fov` max | `0x3FFDB50` | `80 9A 4C B9` | `00 64 A8 52` |
-| `t6mp.nro` | 0.2.5 | `cg_fov_default` max | `0x42DFD7C` | `00 E0 46 B9` | `00 64 A8 52` |
-
-For the builds in this table the page checks the file size and the original bytes at every
-offset before it changes anything, and only reads those few bytes. For other builds it reads
-the engine's code (about 8 MB) to find the offsets, which takes a second or so. Either way it
-builds the patched file from pieces of your original and checks the result before you can
+To find the two offsets the page reads the engine's code (about 8 MB), which takes a second or
+so. It then builds the patched file from pieces of your original and checks the result before you can
 download it, so even the 84 MB Multiplayer file never has to be loaded into memory whole.
 
 ### The menu slider (`patch_zm.ff` / `patch_mp.ff`)
@@ -134,11 +117,11 @@ encrypts the whole chain again. It then reads its own output back to check the r
 
 The stock files are signed by Treyarch (`TAff0100`). A changed file can't keep that signature,
 so it's written as an unsigned zone (`TAffu100`), the format mod fastfiles use, which the game
-loads without a signature check. Tested on a Switch with Requiem 0.3.1, in Zombies and
-Multiplayer.
+loads without a signature check.
 
 The detection and patching code is in [`patcher.js`](patcher.js) (the `.nro`) and
-[`fastfile.js`](fastfile.js) (the menu), the zip download in [`zip.js`](zip.js), and the page is
+[`fastfile.js`](fastfile.js) (the menu), reading the APK in [`apk.js`](apk.js), the zip download in
+[`zip.js`](zip.js), and the page is
 [`index.html`](index.html).
 
 ## Credits
