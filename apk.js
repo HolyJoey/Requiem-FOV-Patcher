@@ -1,5 +1,5 @@
 /*
- * BO2 FOV patcher: reads the game engines out of a T6Requiem APK (Android, experimental).
+ * BO2 FOV patcher: reads the game engines out of a T6Requiem APK (Android).
  *
  * An APK is a zip. T6Requiem ships the same engine as Requiem NX on the Switch, as
  * assets/guest/t6zm_guest.elf (Zombies) and assets/guest/t6mp_guest.elf (Multiplayer). This file

@@ -243,7 +243,7 @@
     return blob.size > 0x20 && latin1(await read(blob, 0x10, 4)) === 'NRO0';
   }
 
-  // Android (T6Requiem, experimental): the engine as a bare 32-bit AArch64 ELF, as shipped in the
+  // Android (T6Requiem): the engine as a bare 32-bit AArch64 ELF, as shipped in the
   // APK under assets/guest/. Same engine and same patch as inside the Switch .nro.
   async function isGuestElf(blob) {
     if (blob.size < 52) return false;

@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Requiem FOV Patcher</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b93d0b'/%3E%3Cpath d='M12 46 32 18l20 28' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='46' r='5' fill='%23fff'/%3E%3C/svg%3E">
-<meta name="description" content="Unlock a higher FOV in BO2 Requiem: Requiem NX on the Switch and T6Requiem on Android (experimental), including the FOV slider in the game's menu. Patches your own files, locally in your browser.">
+<meta name="description" content="Unlock a higher FOV in BO2 Requiem: Requiem NX on the Switch and T6Requiem on Android, including the FOV slider in the game's menu. Patches your own files, locally in your browser.">
 <style>
 :root{
   --bg:#f4f5f7; --surface:#ffffff; --surface-2:#eef0f3; --text:#16181d; --muted:#5b6170;
@@ -150,7 +150,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
 <div class="wrap">
   <header>
     <h1>Requiem <span>FOV patcher</span></h1>
-    <p class="lede">Higher FOV (up to 160) in BO2 Requiem NX on the Switch and T6Requiem on Android (experimental), for both Zombies and Multiplayer, and an FOV slider in the game's options menu that goes just as high. Everything happens in your own browser: your files are never uploaded.</p>
+    <p class="lede">Higher FOV (up to 160) in BO2 Requiem NX on the Switch and T6Requiem on Android, for both Zombies and Multiplayer, and an FOV slider in the game's options menu that goes just as high. Everything happens in your own browser: your files are never uploaded.</p>
   </header>
 
   <section class="card">
@@ -186,7 +186,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
     <h2><span class="step">3</span><span id="step3Title">Put it on the SD card</span></h2>
     <div class="tabs plat" role="tablist" aria-label="Platform">
       <button type="button" role="tab" data-plat="switch" aria-selected="true">Switch</button>
-      <button type="button" role="tab" data-plat="android" aria-selected="false">Android (experimental)</button>
+      <button type="button" role="tab" data-plat="android" aria-selected="false">Android</button>
     </div>
     <div id="platSwitch">
     <p style="margin-top:0"><b>Updating Requiem?</b> Copy the whole new release to the SD card first, including <code>t6game.nro</code> (the launcher). Otherwise the game says it's out of date.</p>
@@ -260,7 +260,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
   </section>
 
   <section class="card" id="android">
-    <h2>Android (T6Requiem) <span class="badge warn">Experimental</span></h2>
+    <h2>Android (T6Requiem)</h2>
     <p style="margin-top:0">On Android, <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem</a> runs the same game engine as the Switch, packed inside the app. Your APK is <b>not</b> changed: the page takes the engine out of it, patches that copy, and T6Requiem's own <i>Environment variables</i> setting tells the app to load it.</p>
     <ol style="margin:0 0 10px;padding-left:20px">
       <li>Drop <code>T6Requiem.apk</code> in step 2 (the same APK you installed). You get <code>t6zm_guest_fov.elf</code> (Zombies) and <code>t6mp_guest_fov.elf</code> (Multiplayer). Don't have the APK anymore? Download the same version from the <a href="https://github.com/SoldadoGhost/T6Requiem-APK/releases" rel="noopener">T6Requiem releases</a>, or copy the installed app with an APK extractor app.</li>
@@ -269,7 +269,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
       <li>For the menu slider, patch <code>patch_zm.ff</code> / <code>patch_mp.ff</code> from <code>zone/all/</code> in your game folder, the same as on the Switch.</li>
     </ol>
     <p class="muted" style="margin:0 0 8px"><b>After every T6Requiem update, patch the new APK again.</b> The page finds the right bytes by itself, but the old patched engine doesn't fit a newer app and can crash it. To undo, remove the environment variables (or switch them off).</p>
-    <p class="muted" style="margin:0">Experimental: this hasn't been tested on many phones yet. If something goes wrong, switch the variables off and the app uses its own engine again.</p>
+    <p class="muted" style="margin:0">Something wrong? Switch the variables off and the app uses its own engine again.</p>
   </section>
 
   <section class="card">
@@ -307,7 +307,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
   const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
   const bytes = n => n.toLocaleString('en-US');
   const badge = () => `<span class="badge ${SUPPORTED[0]}">${SUPPORTED[1]}</span>`;
-  const expBadge = '<span class="badge warn">Android, experimental</span>';
+  const expBadge = '<span class="badge ok">Android</span>';
 
   const $ = id => document.getElementById(id);
   const resultsEl = $('results'), dlHint = $('dlHint');
@@ -607,7 +607,7 @@ footer a,.card a:not(.btn){color:var(--accent)}
     }
   }
 
-  // ---- Android (experimental): the engine inside T6Requiem.apk ----
+  // ---- Android: the engine inside T6Requiem.apk ----
 
   async function showAndroid(r, blob, ui) {
     if (r.patched < r.sites.length) {

@@ -3,7 +3,7 @@
 A small web page that unlocks a higher field of view (up to 160) in
 [BO2 Requiem NX](https://github.com/HDErick/BO2-Requiem-NX), the Nintendo Switch port of
 Black Ops II, and in [T6Requiem](https://github.com/SoldadoGhost/T6Requiem-APK) on Android
-(experimental, see [Android](#android-t6requiem-experimental)), for both **Zombies** and **Multiplayer**, and makes the FOV slider in the game's
+(see [Android](#android-t6requiem)), for both **Zombies** and **Multiplayer**, and makes the FOV slider in the game's
 options menu go just as high.
 
 The page patches your own game files (`t6zm.nro` / `t6mp.nro` on the Switch, the engine inside
@@ -17,7 +17,7 @@ Works in any modern browser, on desktop and on phones.
 
 ## How to use (Switch)
 
-On Android? See [Android](#android-t6requiem-experimental) below.
+On Android? See [Android](#android-t6requiem) below.
 
 1. Download Requiem from the [official releases](https://github.com/HDErick/BO2-Requiem-NX/releases)
    and set it up as usual. **Updating?** Copy the whole new release to the SD card first,
@@ -57,7 +57,7 @@ To undo it, put your original files back. Lost your backup? Drop the patched fil
 for a `.nro` it gives you the original back when it knows that build's original bytes, for a
 `.ff` a copy with the normal slider (up to 90).
 
-## Android (T6Requiem): experimental
+## Android (T6Requiem)
 
 [T6Requiem](https://github.com/SoldadoGhost/T6Requiem-APK) runs the same engine on Android, packed
 inside the app as `assets/guest/t6zm_guest.elf` and `t6mp_guest.elf`. The APK itself is **not**
