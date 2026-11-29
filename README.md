@@ -8,6 +8,9 @@ options menu go just as high. It also adds **SIGHT ZOOM** and **SCOPE ZOOM** to 
 GRAPHICS settings, so the zoom when you aim down sights can scale with your FOV
 (see [Aim zoom](#aim-zoom-sight-zoom--scope-zoom)).
 
+The page is in English, Português (Brasil) and Español: it asks on your first visit, and the
+🌐 button at the top changes it later.
+
 The page patches your own game files (`t6zm.nro` / `t6mp.nro` on the Switch, the engine inside
 `T6Requiem.apk` on Android) and menu files (`patch_zm.ff` / `patch_mp.ff`) locally in your
 browser. Your files are never uploaded anywhere, and this repository does not contain or
